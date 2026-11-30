@@ -7,12 +7,16 @@ import { RANK_PROMOTION_RULES } from '../../hooks/useAngkatanEmployees';
 import { angkatanStyles as styles } from './angkatanStyles';
 import { RANKS_PDF_VIEWER_SRC } from './ranksPdfViewerTemplate';
 
-const HEADERS = ['PERINGKAT', 'LAYAK UBKP', 'KBP', 'KBP WARAN', 'PTB', 'AKTIF', 'SIMPANAN', 'LIHAT SENARAI PENUH'];
+const HEADERS = ['PERINGKAT', 'RUANG', 'PENGISIAN', 'KEKOSONGAN', 'LAYAK UBKP', 'KBP', 'KBP WARAN', 'PTB', 'AKTIF', 'SIMPANAN', 'LIHAT SENARAI PENUH'];
 const NON_PROMOTABLE_RANKS = ['Prebet'];
 const EXTRA_ROUTE_LABELS = { tbp: 'TBP', fastTrack: 'Fast-Track' };
 // Pegawai Waran I/II ne sont pas dans RANK_PROMOTION_RULES (règles dédiées,
 // hors chaîne de rangs standard) — leur nom de cours est fourni ici séparément.
 const COURSE_LABEL_OVERRIDES = { 'Pegawai Waran I': 'KBP Waran', 'Pegawai Waran II': 'KBP Waran' };
+// Kekosongan : vert si ≥ 0, rouge si négatif (plus d'anggota que de jawatan), "-" si Ruang non saisi
+const kekosonganColor = (value) => (value == null ? PALETTE.textMutedDark : value < 0 ? '#dc2626' : '#16a34a');
+const sumOrDash = (values) => (values.every((v) => v == null) ? null : values.reduce((s, v) => s + (v || 0), 0));
+
 const RuleChip = ({ icon: Icon, label, tone = 'default' }) => {
   const tones = {
     default: { bg: PALETTE.surface, color: PALETTE.textMutedDark },
@@ -188,6 +192,9 @@ export default function RanksTable({ranks, isEditing, userRole, onAdd, onEdit, o
               style={[styles.tableRow, i % 2 === 1 && styles.tableRowAlt]}
             >
               <Text style={[styles.tableCell, styles.tableCellRank]}>{item.rank}</Text>
+              <Text style={[styles.tableCell, { color: PALETTE.textDark, fontWeight: '700' }]}>{item.ruang ?? '-'}</Text>
+              <Text style={[styles.tableCell, { color: PALETTE.textDark, fontWeight: '700' }]}>{item.pengisian}</Text>
+              <Text style={[styles.tableCell, { color: kekosonganColor(item.kekosongan), fontWeight: '800' }]}>{item.kekosongan ?? '-'}</Text>
               {NON_PROMOTABLE_RANKS.includes(item.rank) ? (
                 <Text style={[styles.tableCell, { minWidth: layakUbkpWidth }]}>-</Text>
               ) : (
@@ -256,6 +263,23 @@ export default function RanksTable({ranks, isEditing, userRole, onAdd, onEdit, o
               )}
             </View>
           ))}
+          {ranks.length > 0 && (() => {
+            const totalRuang = sumOrDash(ranks.map((r) => r.ruang));
+            const totalPengisian = ranks.reduce((s, r) => s + r.pengisian, 0);
+            const totalKekosongan = sumOrDash(ranks.map((r) => r.kekosongan));
+            return (
+              <View style={[styles.tableRow, { backgroundColor: 'rgba(249,115,22,0.08)' }]}>
+                <Text style={[styles.tableCell, styles.tableCellRank, { fontWeight: '900' }]}>JUMLAH</Text>
+                <Text style={[styles.tableCell, { color: PALETTE.textDark, fontWeight: '900' }]}>{totalRuang ?? '-'}</Text>
+                <Text style={[styles.tableCell, { color: PALETTE.textDark, fontWeight: '900' }]}>{totalPengisian}</Text>
+                <Text style={[styles.tableCell, { color: kekosonganColor(totalKekosongan), fontWeight: '900' }]}>{totalKekosongan ?? '-'}</Text>
+                {/* Cellules vides pour garder l'alignement avec les autres colonnes */}
+                <View style={[styles.tableCell, { minWidth: layakUbkpWidth }]} />
+                {HEADERS.slice(5).map((h) => <View key={h} style={styles.tableCell} />)}
+                {isEditing && <View style={styles.tableActionCell} />}
+              </View>
+            );
+          })()}
         </View>
 </ScrollView>
 

@@ -96,7 +96,7 @@ export default function LatihanScreen({ theme, userRole }) {
     const ok = await deleteLatihan(confirmDeleteItem.id);
     setIsDeleting(false);
     setConfirmDeleteItem(null);
-    showNotification(ok ? 'success' : 'error', ok ? 'Latihan berjaya dipadam.' : 'Gagal memadam latihan.');
+    showNotification(ok ? 'success' : 'error', ok ? 'Program berjaya dipadam.' : 'Gagal memadam program.');
   };
 
   const [editingId, setEditingId] = useState(null);
@@ -161,9 +161,9 @@ export default function LatihanScreen({ theme, userRole }) {
     const ok = await saveLatihan(formData, editingId);
     if (ok) {
       setFormModalVisible(false);
-      showNotification('success', editingId ? 'Latihan berjaya dikemaskini.' : 'Latihan berjaya ditambah.');
+      showNotification('success', editingId ? 'Program berjaya dikemaskini.' : 'Program berjaya ditambah.');
     } else {
-      showNotification('error', 'Gagal menyimpan latihan.');
+      showNotification('error', 'Gagal menyimpan program.');
     }
   };
 
@@ -312,7 +312,7 @@ export default function LatihanScreen({ theme, userRole }) {
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
                   <View style={styles.audienceRank}><Text style={styles.audienceRankText}>{index + 1}</Text></View>
                   <Text style={styles.progressLabel} numberOfLines={1}>{item.label}</Text>
-                  <Text style={styles.progressCount}>{item.count} latihan</Text>
+                  <Text style={styles.progressCount}>{item.count} program</Text>
                   <Text style={styles.progressPercent}>{item.percent}%</Text>
                 </View>
                 <AnimatedHorizontalBar widthPercent={item.percent} color={PALETTE.orange} delay={400 + (index * 120)} />
@@ -346,7 +346,7 @@ export default function LatihanScreen({ theme, userRole }) {
           <View style={[shared.sectionHeaderRow, { justifyContent: 'space-between' }]}>
             <View style={styles.sectionTitleGroup}>
               <View style={styles.sectionIconBadge}><ClipboardList size={16} color={PALETTE.orange} /></View>
-              <Text style={shared.sectionHeaderTitle}>Senarai Latihan</Text>
+              <Text style={shared.sectionHeaderTitle}>Senarai Program</Text>
             </View>
             {isEditMode && activeStatTab === 'senarai' && (
               <TouchableOpacity style={shared.addButton} onPress={handleOpenAdd}>
@@ -363,7 +363,7 @@ export default function LatihanScreen({ theme, userRole }) {
                 <TextInput
                   value={searchQuery}
                   onChangeText={setSearchQuery}
-                  placeholder="Cari latihan..."
+                  placeholder="Cari program..."
                   placeholderTextColor={PALETTE.textMutedDark}
                   style={{ flex: 1, paddingVertical: 10, fontSize: 13, color: PALETTE.textDark, outlineStyle: 'none' }}
                 />
@@ -396,7 +396,7 @@ export default function LatihanScreen({ theme, userRole }) {
               </ScrollView>
 
               {filteredLatihanList.length === 0 ? (
-                <Text style={shared.emptyText}>Tiada data latihan.</Text>
+                <Text style={shared.emptyText}>Tiada data program.</Text>
               ) : (
                 paginatedLatihanList.map((item) => {
                   const meta = statusMeta(item.status);
@@ -419,12 +419,12 @@ export default function LatihanScreen({ theme, userRole }) {
                         </View>
                         {isEditMode && (
                           <View style={{ flexDirection: 'row', gap: 8 }}>
-                            <HoverTip label="Kemaskini latihan ini">
+                            <HoverTip label="Kemaskini program ini">
                               <TouchableOpacity onPress={(e) => { e.stopPropagation?.(); handleOpenEdit(item); }} style={[styles.itemActionBtn, { backgroundColor: 'rgba(249, 115, 22, 0.12)' }]}>
                                 <Edit size={14} color={PALETTE.orange} />
                               </TouchableOpacity>
                             </HoverTip>
-                            <HoverTip label="Padam latihan ini">
+                            <HoverTip label="Padam program ini">
                               <TouchableOpacity
                                 onPress={(e) => { e.stopPropagation?.(); setConfirmDeleteItem(item); }}
                                 style={[styles.itemActionBtn, { backgroundColor: 'rgba(220, 38, 38, 0.10)' }]}
@@ -483,9 +483,9 @@ export default function LatihanScreen({ theme, userRole }) {
               <View style={pentadbiranStyles.confirmIconCircle}>
                 <AlertTriangle size={26} color="#ef4444" />
               </View>
-              <Text style={pentadbiranStyles.confirmTitle}>Padam Latihan</Text>
+              <Text style={pentadbiranStyles.confirmTitle}>Padam Program</Text>
               <Text style={pentadbiranStyles.confirmSubtitle}>
-                Padam latihan "{displayDeleteItemRef.current?.title}"? Tindakan ini tidak boleh dibatalkan.
+                Padam program "{displayDeleteItemRef.current?.title}"? Tindakan ini tidak boleh dibatalkan.
               </Text>
             </View>
             <View style={pentadbiranStyles.confirmActions}>

@@ -51,3 +51,8 @@ export const getCategoryColor = (id) => {
   };
   return colors[id] || "#3b82f6";
 };
+
+// NG999 : statuts NON comptés dans "Jumlah kes" (Ringkasan Kecemasan, PDF, graphiques).
+// Doit rester identique à la fonction SQL sandbox.ng999_dikira().
+export const NG999_EXCLUDED_STATUSES = ['gagal', 'batal', 'tunda', 'diserah ke agensi lain', 'diambil agensi lain'];
+export const isNg999Counted = (status) => !NG999_EXCLUDED_STATUSES.includes(status || 'active');

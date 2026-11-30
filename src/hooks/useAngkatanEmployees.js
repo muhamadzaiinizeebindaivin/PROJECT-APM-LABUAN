@@ -386,6 +386,10 @@ export function useAngkatanEmployees() {
         ptb: activeInRank.filter((e) => hasPtb(e.senarai_kursus)).length,
         aktif: activeInRank.filter((e) => norm(e.status_keaktifan) === 'AKTIF').length,
         simpanan: activeInRank.filter((e) => norm(e.status_keaktifan) === 'SIMPANAN').length,
+        // Laluan Kerjaya : Ruang saisi à la main ; Pengisian = Aktif + Simpanan ;
+        // Kekosongan = Ruang − Pengisian (null tant que Ruang n'est pas saisi)
+        pengisian: activeInRank.length,
+        kekosongan: r.ruang == null ? null : r.ruang - activeInRank.length,
         kenaikan,
       };
     }));
@@ -567,17 +571,27 @@ export function useAngkatanEmployees() {
     }
   };
 
+  // Seuls Peringkat et Ruang sont saisis ; les autres colonnes sont calculées
+  // depuis la liste des anggota. Renvoie false si la base refuse (0 ligne touchée).
   const saveRankItem = async (rankForm) => {
+    const ruangText = String(rankForm.ruang ?? '').trim();
     const payload = {
-      rank: rankForm.rank,
-      lulus: parseInt(rankForm.lulus, 10),
-      ptb: parseInt(rankForm.ptb, 10),
-      aktif: parseInt(rankForm.aktif, 10),
-      simpanan: parseInt(rankForm.simpanan, 10),
+      rank: rankForm.rank.trim(),
+      ruang: ruangText === '' ? null : parseInt(ruangText, 10),
     };
-    if (rankForm.id) await supabaseSandbox.from('angkatan_ranks').update(payload).eq('id', rankForm.id);
-    else await supabaseSandbox.from('angkatan_ranks').insert([payload]);
-    await fetchEmployees();
+    try {
+      const query = rankForm.id
+        ? supabaseSandbox.from('angkatan_ranks').update(payload).eq('id', rankForm.id)
+        : supabaseSandbox.from('angkatan_ranks').insert([payload]);
+      const { data, error } = await query.select('id');
+      if (error) throw error;
+      if (!data || data.length === 0) throw new Error('aucune ligne modifiée (permission refusée ?)');
+      await fetchEmployees();
+      return true;
+    } catch (error) {
+      console.error('Error saving angkatan_ranks:', error);
+      return false;
+    }
   };
   const deleteRankItem = async (id) => {
     await supabaseSandbox.from('angkatan_ranks').delete().eq('id', id);

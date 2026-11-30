@@ -2,7 +2,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { supabaseSandbox } from '../supabaseSandboxClient';
 import { Alert } from 'react-native';
-import { CALAMITY_CATEGORIES } from '../constants/operasiConstants';
+import { CALAMITY_CATEGORIES, isNg999Counted } from '../constants/operasiConstants';
 import { BULAN_MS } from '../constants/bulan';
 import { generateLaporanKecemasamPdf } from '../utils/laporanKecemasanPdf';
 
@@ -113,6 +113,7 @@ export function useCalamitySummaryPanel(calamityPoints) {
   const dailyMinCounts = useMemo(() => {
     const mins = {};
     calamityYearRows.forEach((c) => {
+      if (!isNg999Counted(c.status)) return; // Gagal / Diserah / Diambil agensi lain : pas comptés
       const b = new Date(c.tarikh).getMonth() + 1;
       if (!mins[b]) mins[b] = {};
       mins[b][c.category] = (mins[b][c.category] || 0) + 1;
@@ -161,6 +162,7 @@ export function useCalamitySummaryPanel(calamityPoints) {
       let total = 0;
       CALAMITY_CATEGORIES.forEach(cat => { counts[cat.key] = 0; });
       calamityYearRows.forEach(c => {
+        if (!isNg999Counted(c.status)) return; // Gagal / Diserah / Diambil agensi lain : pas comptés
         const d = new Date(c.tarikh);
         if (d.getMonth() !== summaryMonth || d.getDate() !== day) return;
         const cat = c.category;

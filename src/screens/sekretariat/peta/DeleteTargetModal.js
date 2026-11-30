@@ -24,12 +24,14 @@ export default function DeleteTargetModal({ target, deleting, onConfirm, onCance
               <AlertTriangle size={26} color="#ef4444" />
             </View>
             <Text style={{ color: '#fff', fontSize: 17, fontWeight: '800', marginBottom: 8 }}>
-              {displayRef.current?.type === 'bencana' ? 'Padam Rekod Bencana' : displayRef.current?.type === 'agency' ? 'Putuskan Agensi' : displayRef.current?.type === 'pemantauan' ? 'Padam Titik Pemantauan' : 'Padam Rekod Patrol Agensi'}
+              {displayRef.current?.type === 'bencana' ? 'Padam Rekod Bencana' : displayRef.current?.type === 'agency' ? 'Putuskan Agensi' : displayRef.current?.type === 'pemantauTracker' ? 'Putuskan Pemantau' : displayRef.current?.type === 'pemantauan' ? 'Padam Titik Pemantauan' : 'Padam Rekod Patrol Agensi'}
             </Text>
             <Text style={{ color: '#93c5fd', fontSize: 13, textAlign: 'center', lineHeight: 18 }}>
               {displayRef.current?.type === 'agency'
                 ? `Putuskan agensi "${displayRef.current?.label || '-'}" daripada peta? Mereka perlu log masuk semula dengan kod akses.`
-                : `Padam rekod "${displayRef.current?.label || '-'}"? Tindakan ini tidak boleh dibatalkan.`}
+                : displayRef.current?.type === 'pemantauTracker'
+                  ? `Putuskan pemantau "${displayRef.current?.label || '-'}" daripada peta? Mereka perlu log masuk semula dengan kod akses.`
+                  : `Padam rekod "${displayRef.current?.label || '-'}"? Tindakan ini tidak boleh dibatalkan.`}
             </Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 10, padding: 16 }}>

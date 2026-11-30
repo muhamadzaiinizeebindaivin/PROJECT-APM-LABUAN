@@ -4,14 +4,14 @@ import { X, Check } from 'lucide-react-native';
 import { PALETTE } from '../../constants/palette';
 import { angkatanStyles as styles } from './angkatanStyles';
 
+// Seuls Peringkat et Ruang sont saisis : Pengisian, Kekosongan, KBP, PTB, Aktif
+// et Simpanan sont calculés automatiquement depuis la liste des anggota.
 const FIELDS = [
   { key: 'rank', label: 'Peringkat', numeric: false },
-  { key: 'ptb', label: 'PTB', numeric: true },
-  { key: 'aktif', label: 'Aktif', numeric: true },
-  { key: 'simpanan', label: 'Simpanan', numeric: true },
+  { key: 'ruang', label: 'Ruang (bilangan jawatan)', numeric: true },
 ];
 
-export default function RankEditModal({ visible, rankForm, setRankForm, onSave, onClose }) {
+export default function RankEditModal({ visible, rankForm, setRankForm, onSave, onClose, formError }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
@@ -33,6 +33,12 @@ export default function RankEditModal({ visible, rankForm, setRankForm, onSave, 
                 />
               </View>
             ))}
+            <Text style={{ fontSize: 12, color: PALETTE.textMutedDark }}>
+              Pengisian (Aktif + Simpanan) dan Kekosongan dikira automatik.
+            </Text>
+            {!!formError && (
+              <Text style={{ fontSize: 12, fontWeight: '700', color: '#dc2626' }}>{formError}</Text>
+            )}
             <TouchableOpacity style={styles.saveButton} onPress={onSave}>
               <Check size={16} color="#fff" />
               <Text style={styles.saveButtonText}>Simpan</Text>

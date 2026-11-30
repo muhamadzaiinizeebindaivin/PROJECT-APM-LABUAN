@@ -48,12 +48,12 @@ export default function LatihanFormModal({ visible, onClose, editingId, formData
       <View style={shared.modalOverlay}>
         <View style={shared.modalContainer}>
           <View style={shared.modalHeader}>
-            <Text style={shared.modalTitle}>{readOnly ? 'Butiran Latihan' : (editingId ? 'Kemaskini Latihan' : 'Tambah Latihan Baru')}</Text>
+            <Text style={shared.modalTitle}>{readOnly ? 'Butiran Program' : (editingId ? 'Kemaskini Program' : 'Tambah Program Baru')}</Text>
             <TouchableOpacity onPress={onClose}><X size={24} color={PALETTE.textMutedDark} /></TouchableOpacity>
           </View>
 
           <ScrollView contentContainerStyle={shared.modalForm} showsVerticalScrollIndicator={false}>
-            <Text style={shared.inputLabel}>Tajuk Latihan</Text>
+            <Text style={shared.inputLabel}>Tajuk Program</Text>
             <TextInput style={shared.input} placeholder="Cth: Kursus Asas Pertahanan Awam" placeholderTextColor={PALETTE.textMutedDark} value={formData.title} onChangeText={(text) => setFormData({ ...formData, title: text })} editable={!readOnly} />
 
             <View style={shared.row}>

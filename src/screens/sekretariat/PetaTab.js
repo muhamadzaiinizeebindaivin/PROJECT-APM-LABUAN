@@ -47,6 +47,7 @@ const DELETE_MESSAGES = {
   history: ['Rekod patrol agensi berjaya dipadam.', 'Gagal memadam rekod patrol agensi.'],
   agency: ['Agensi berjaya diputuskan daripada peta.', 'Gagal memutuskan agensi.'],
   pemantauan: ['Titik pemantauan berjaya dipadam.', 'Gagal memadam titik pemantauan.'],
+  pemantauTracker: ['Pemantau berjaya diputuskan daripada peta.', 'Gagal memutuskan pemantau.'],
 };
 
 export default function PetaTab({ theme, userRole, isEditMode, onNotify }) {
@@ -150,8 +151,11 @@ export default function PetaTab({ theme, userRole, isEditMode, onNotify }) {
     } else if (deleteTarget.type === 'pemantauan') {
       result = await deletePemantauanPoint(deleteTarget.id, { skipConfirm: true });
     } else {
-      const { error } = await supabaseSandbox.from('agency_trackers').delete().eq('id', deleteTarget.id);
-      result = { error };
+      // Membre d'agence ou pemantau en ligne. `.select('id')` : si la base refuse
+      // (RLS → 0 ligne, sans erreur), on affiche l'échec au lieu de "berjaya".
+      const table = deleteTarget.type === 'pemantauTracker' ? 'pemantauan_trackers' : 'agency_trackers';
+      const { data, error } = await supabaseSandbox.from(table).delete().eq('id', deleteTarget.id).select('id');
+      result = { error: error || (!data || data.length === 0 ? new Error('Tiada rekod dipadam') : null) };
     }
 
     setDeletingTarget(false);
@@ -191,6 +195,11 @@ export default function PetaTab({ theme, userRole, isEditMode, onNotify }) {
       openPemantauanPoint(data.id, 'edit');
     } else if (data.type === 'RESOLVE_PEMANTAUAN_POINT_REQUEST') {
       openPemantauanPoint(data.id, 'complete');
+    } else if (data.type === 'DELETE_AGENCY_TRACKER_REQUEST' && String(data.id).startsWith('p:')) {
+      // Pemantau en ligne (id préfixé "p:" par usePetaMapBridge)
+      const pemantauId = String(data.id).slice(2);
+      const member = onlinePemantauan.find((p) => String(p.id) === pemantauId);
+      setDeleteTarget({ type: 'pemantauTracker', id: member?.id ?? pemantauId, label: member?.member_name?.trim() || 'Pemantau' });
     } else if (data.type === 'DELETE_AGENCY_TRACKER_REQUEST') {
       const agency = onlineAgencies.find((a) => a.id === data.id);
       const label = [agency?.jpbd_directory?.agency, agency?.member_name].map((s) => s?.trim()).find((s) => s) || '-';

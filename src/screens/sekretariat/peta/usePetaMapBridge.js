@@ -70,8 +70,10 @@ export function usePetaMapBridge({
       logo: getAgencyLogo(a.jpbd_directory?.agency || ''),
       updated: a.last_updated ? new Date(a.last_updated).toLocaleTimeString() : '',
     }));
+    // Préfixe "p:" : distingue un pemantau d'un membre d'agence quand la carte
+    // renvoie DELETE_AGENCY_TRACKER_REQUEST (les deux partagent le même calque/bouton Padam)
     const pemantauanPayload = onlinePemantauan.map((p) => ({
-      id: p.id,
+      id: `p:${p.id}`,
       name: p.member_name,
       agency: 'Pemantauan',
       lat: p.latitude,

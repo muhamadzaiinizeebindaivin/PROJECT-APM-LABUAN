@@ -309,13 +309,22 @@ const [semakDataModalVisible, setSemakDataModalVisible] = useState(false);
 
   // ── Modal Rang ──
   const [showRankModal, setShowRankModal] = useState(false);
-  const [rankForm, setRankForm] = useState({ id: null, rank: '', lulus: '', kenaikan: '', kbp: '', ptb: '', aktif: '', simpanan: '' });
-  const openAddRank = () => { setRankForm({ id: null, rank: '', lulus: '', kenaikan: '', kbp: '', ptb: '', aktif: '', simpanan: '' }); setShowRankModal(true); };
+  const [rankForm, setRankForm] = useState({ id: null, rank: '', ruang: '' });
+  const [rankFormError, setRankFormError] = useState('');
+  const openAddRank = () => { setRankForm({ id: null, rank: '', ruang: '' }); setRankFormError(''); setShowRankModal(true); };
   const openEditRank = (item) => {
-    setRankForm({ ...item, lulus: String(item.lulus), kenaikan: String(item.kenaikan), kbp: String(item.kbp), ptb: String(item.ptb), aktif: String(item.aktif), simpanan: String(item.simpanan) });
+    setRankForm({ id: item.id, rank: item.rank, ruang: item.ruang == null ? '' : String(item.ruang) });
+    setRankFormError('');
     setShowRankModal(true);
   };
-  const handleSaveRank = async () => { await saveRankItem(rankForm); setShowRankModal(false); };
+  const handleSaveRank = async () => {
+    if (!rankForm.rank.trim()) { setRankFormError('Sila isi Peringkat.'); return; }
+    if (rankForm.ruang.trim() && !/^\d+$/.test(rankForm.ruang.trim())) { setRankFormError('Ruang mesti nombor bulat.'); return; }
+    const ok = await saveRankItem(rankForm);
+    if (!ok) { showNotification('error', 'Gagal menyimpan rekod pangkat.'); return; }
+    showNotification('success', 'Rekod pangkat berjaya disimpan.');
+    setShowRankModal(false);
+  };
   const handleDeleteRank = async (id) => { await deleteRankItem(id); };
 
   // ── Modal Communauté ──
@@ -858,7 +867,8 @@ const [semakDataModalVisible, setSemakDataModalVisible] = useState(false);
       <RankEditModal
         visible={showRankModal}
         rankForm={rankForm}
-        setRankForm={setRankForm}
+        setRankForm={(form) => { setRankForm(form); setRankFormError(''); }}
+        formError={rankFormError}
         onSave={handleSaveRank}
         onClose={() => setShowRankModal(false)}
       />
