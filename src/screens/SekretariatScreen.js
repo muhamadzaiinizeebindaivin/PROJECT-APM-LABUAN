@@ -138,7 +138,7 @@ const SekretariatScreen = ({ theme, userRole }) => {
       <View style={styles.tabBar}>
           <TouchableOpacity style={[styles.tabItem, activeTab === 'JPBD' && styles.tabItemActive]} onPress={() => setActiveTab('JPBD')} activeOpacity={0.8}>
             {!isMobile && <Users size={16} color={activeTab === 'JPBD' ? PALETTE.white : PALETTE.textMutedDark} />}
-            <Text style={[styles.tabText, isMobile && styles.tabTextMobile, activeTab === 'JPBD' ? styles.tabTextActive : { color: PALETTE.textMutedDark }]}>Jawatankuasa</Text>
+            <Text style={[styles.tabText, isMobile && styles.tabTextMobile, activeTab === 'JPBD' ? styles.tabTextActive : { color: PALETTE.textMutedDark }]}>Sekretariat</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.tabItem, activeTab === 'HOTSPOT' && styles.tabItemActive]} onPress={() => setActiveTab('HOTSPOT')} activeOpacity={0.8}>
             {!isMobile && <AlertTriangle size={16} color={activeTab === 'HOTSPOT' ? PALETTE.white : PALETTE.textMutedDark} />}
@@ -146,7 +146,7 @@ const SekretariatScreen = ({ theme, userRole }) => {
           </TouchableOpacity>
           <TouchableOpacity style={[styles.tabItem, activeTab === 'PPS' && styles.tabItemActive]} onPress={() => setActiveTab('PPS')} activeOpacity={0.8}>
             {!isMobile && <Home size={16} color={activeTab === 'PPS' ? PALETTE.white : PALETTE.textMutedDark} />}
-            <Text style={[styles.tabText, isMobile && styles.tabTextMobile, activeTab === 'PPS' ? styles.tabTextActive : { color: PALETTE.textMutedDark }]}>Data PPS</Text>
+            <Text style={[styles.tabText, isMobile && styles.tabTextMobile, activeTab === 'PPS' ? styles.tabTextActive : { color: PALETTE.textMutedDark }]}>PPS</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.tabItem, activeTab === 'PETA' && styles.tabItemActive]} onPress={() => setActiveTab('PETA')} activeOpacity={0.8}>
             {!isMobile && <Map size={16} color={activeTab === 'PETA' ? PALETTE.white : PALETTE.textMutedDark} />}
@@ -165,8 +165,10 @@ const SekretariatScreen = ({ theme, userRole }) => {
 
           <View style={styles.sectionDivider} />
 
-          {/* ---- Senarai Program (composant partagé) ---- */}
-          <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
+          {/* ---- Senarai Program : uniquement dans l'onglet Sekretariat ---- */}
+          {activeTab === 'JPBD' && (
+            <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
+          )}
 
           {/* ---- Section Unit Bertanggungjawab (commune à tous les onglets) ---- */}
           <View style={styles.unitSection}>
