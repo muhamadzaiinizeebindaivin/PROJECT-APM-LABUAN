@@ -7,6 +7,8 @@ import { useLogistikData } from '../hooks/useLogistikData';
 import { useUnitStaff } from '../hooks/useUnitStaff';
 import { useKpi } from '../hooks/useKpi';
 import { canEditSection } from '../permissions';
+import { useProgram } from '../hooks/useProgram';
+import ProgramSection from '../components/ProgramSection';
 import KpiSection from './pentadbiran/KpiSection';
 import { logistikStyles as styles } from './logistik/logistikStyles';
 import { stickyHeaderStyles } from '../styles/stickyHeaderStyles';
@@ -21,6 +23,8 @@ import AssetFormModal from './logistik/AssetFormModal';
 
 export default function LogistikScreen({ userRole }) {
   const canEdit = canEditSection(userRole, 'Logistik');
+  // Senarai Program de cette page (financement éventuel via Latihan)
+  const program = useProgram('logistik');
   const { logistikData, loading, saveAsset, deleteAsset, logistikUpdatedAt } = useLogistikData();
   const unit = useUnitStaff('logistik');
   const { kpiList, saveKpiItem, deleteKpiItem, reorderKpi, kpiUpdatedAt } = useKpi('logistik');
@@ -237,6 +241,9 @@ export default function LogistikScreen({ userRole }) {
           deleteStaffItem={unit.deleteStaffItem}
           reorderStaff={unit.reorderStaff}
         />
+
+        {/* ---- Senarai Program (composant partagé) ---- */}
+        <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
       </ScrollView>
 
       <AssetViewModal visible={viewModalVisible} onClose={() => setViewModalVisible(false)} asset={selectedAsset} />

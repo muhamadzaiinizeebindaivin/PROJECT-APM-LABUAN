@@ -16,9 +16,13 @@ import AngkatanUnitSection from './angkatan/AngkatanUnitSection';
 import { PALETTE } from '../constants/palette';
 import { stickyHeaderStyles } from '../styles/stickyHeaderStyles';
 import { canEditSection } from '../permissions';
+import { useProgram } from '../hooks/useProgram';
+import ProgramSection from '../components/ProgramSection';
 
 export default function OperasiScreen({ theme, userRole }) {
   const canEdit = canEditSection(userRole, 'Operasi');
+  // Senarai Program de cette page (financement éventuel via Latihan)
+  const program = useProgram('operasi');
   const [activeTab, setActiveTab] = useState('map');
   const [isEditMode, setIsEditMode] = useState(false);
   const { width: screenWidth } = useWindowDimensions();
@@ -180,6 +184,10 @@ export default function OperasiScreen({ theme, userRole }) {
               reorderUnit={unit.reorderStaff}
               title="UNIT OPERASI"
             />
+          </View>
+          {/* ---- Senarai Program (composant partagé) ---- */}
+          <View style={{ paddingHorizontal: 16 }}>
+            <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
           </View>
         </ScrollView>
       )}

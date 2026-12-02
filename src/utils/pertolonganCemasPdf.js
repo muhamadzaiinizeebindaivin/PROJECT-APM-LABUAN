@@ -12,6 +12,21 @@ const tarikhMasa = (tarikh, masa) => {
   return masa ? `${t}\n${masa.slice(0, 5)}` : t;
 };
 
+// Nombre de fois où chaque kenderaan a été utilisé (1 par acara où il apparaît).
+// jenis_kenderaan est une liste "Hiace, Ambulans 1, ..." ; regroupe sans tenir compte de la casse.
+const kiraanKenderaan = (events) => {
+  const map = new Map();
+  events.forEach((e) => {
+    (e.jenis_kenderaan || '').split(',').map((v) => v.trim()).filter(Boolean).forEach((nama) => {
+      const key = nama.toLowerCase();
+      const cur = map.get(key) || { nama, kali: 0 };
+      cur.kali += 1;
+      map.set(key, cur);
+    });
+  });
+  return [...map.values()].sort((a, b) => b.kali - a.kali || a.nama.localeCompare(b.nama));
+};
+
 const penganjurTeks = (e) =>
   [e.penganjur, e.penganjur_pegawai, e.penganjur_telefon].map((x) => (x || '').trim()).filter(Boolean).join('\n') || '-';
 
@@ -58,6 +73,37 @@ export async function generatePertolonganCemasPdf({ events, tapisan }) {
     { align: 'center' },
   );
   y += 4;
+
+  // Senarai kenderaan digunakan (ex. "Hiace — 138 kali"), 4 kenderaan par ligne
+  const kenderaan = kiraanKenderaan(events);
+  if (kenderaan.length > 0) {
+    const PER_ROW = 4;
+    const rows = [];
+    for (let i = 0; i < kenderaan.length; i += PER_ROW) {
+      const slice = kenderaan.slice(i, i + PER_ROW);
+      const row = slice.flatMap((k) => [k.nama, `${k.kali} kali`]);
+      while (row.length < PER_ROW * 2) row.push('');
+      rows.push(row);
+    }
+    autoTable(doc, {
+      startY: y + 2,
+      head: [
+        [{ content: `KENDERAAN / LOGISTIK DIGUNAKAN (${kenderaan.length} jenis)`, colSpan: PER_ROW * 2, styles: { halign: 'center' } }],
+        Array.from({ length: PER_ROW }).flatMap(() => ['Kenderaan', 'Digunakan']),
+      ],
+      body: rows,
+      theme: 'grid',
+      styles: { fontSize: 7.5, cellPadding: 1.6, valign: 'middle' },
+      headStyles: { fillColor: [30, 58, 138], textColor: 255, fontStyle: 'bold', halign: 'center' },
+      columnStyles: Object.fromEntries(
+        Array.from({ length: PER_ROW * 2 }, (_, i) => [i, i % 2 === 0
+          ? { halign: 'left' }
+          : { halign: 'center', fontStyle: 'bold', textColor: [224, 100, 20], cellWidth: 20 }])
+      ),
+      margin: { left: 10, right: 10 },
+    });
+    y = doc.lastAutoTable.finalY + 2;
+  }
 
   if (events.length === 0) {
     doc.setFont(undefined, 'italic');

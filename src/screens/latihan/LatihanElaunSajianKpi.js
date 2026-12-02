@@ -37,7 +37,7 @@ function KpiRow({ label, agihan, belanja, baki, isMobile, isEditMode, onEditAgih
           { backgroundColor: 'rgba(59, 130, 246, 0.08)', borderColor: 'rgba(59, 130, 246, 0.25)' },
           isEditMode && { borderColor: PALETTE.blue, borderWidth: 2, backgroundColor: 'rgba(59, 130, 246, 0.14)' },
         ]}>
-          <Text style={[styles.kpiTitle, { color: PALETTE.blue }]}>Jumlah Agihan</Text>
+          <Text style={[styles.kpiTitle, { color: PALETTE.blue }]}>Agihan</Text>
           {isEditMode ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: PALETTE.blue, borderRadius: 8, backgroundColor: '#fff', paddingHorizontal: 8 }}>
@@ -74,12 +74,12 @@ function KpiRow({ label, agihan, belanja, baki, isMobile, isEditMode, onEditAgih
           <Wallet size={26} color={PALETTE.blue} style={{ position: 'absolute', top: 10, right: 10, opacity: 0.35 }} />
         </View>
         <View style={[styles.kpiCard, { backgroundColor: PALETTE.softOrangeBg, borderColor: 'rgba(249, 115, 22, 0.25)' }]}>
-          <Text style={[styles.kpiTitle, { color: PALETTE.orange }]}>Jumlah Belanja</Text>
+          <Text style={[styles.kpiTitle, { color: PALETTE.orange }]}>Belanja</Text>
           <Text style={[styles.kpiValue, { color: PALETTE.orange }, isMobile && { fontSize: 15 }]}>RM {formatCurrency(belanja)}</Text>
           <TrendingUp size={26} color={PALETTE.orange} style={{ position: 'absolute', top: 10, right: 10, opacity: 0.35 }} />
         </View>
         <View style={[styles.kpiCard, { backgroundColor: 'rgba(22, 163, 74, 0.08)', borderColor: 'rgba(22, 163, 74, 0.25)' }]}>
-          <Text style={[styles.kpiTitle, { color: '#16a34a' }]}>Baki Semasa</Text>
+          <Text style={[styles.kpiTitle, { color: '#16a34a' }]}>Baki</Text>
           <Text style={[styles.kpiValue, { color: '#16a34a' }, isMobile && { fontSize: 15 }]}>RM {formatCurrency(baki)}</Text>
           <Check size={26} color="#16a34a" style={{ position: 'absolute', top: 10, right: 10, opacity: 0.35 }} />
         </View>
@@ -102,7 +102,10 @@ export default function LatihanElaunSajianKpi({ latihanList, settings, isEditMod
   };
 
   return (
-    <View>
+    <View style={{ marginTop: 16 }}>
+      <Text style={{ fontSize: 11, fontWeight: '800', color: PALETTE.textMutedDark, letterSpacing: 1, marginBottom: 10 }}>
+        PECAHAN
+      </Text>
       <KpiRow
         label="Elaun Latihan"
         agihan={settings.agihan_elaun}

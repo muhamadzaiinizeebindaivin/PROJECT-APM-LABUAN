@@ -330,7 +330,13 @@ export default function LatihanScreen({ theme, userRole }) {
           deleteCategory={latihanBudget.deleteCategory}
           renameCategory={latihanBudget.renameCategory}
           onNotify={showNotification}
-          renderKpiOverride={() => (
+          // 3 cartes comme Kewangan : Elaun + Sajian + autres kategori Latihan ;
+          // pecahan Elaun / Sajian affichée en dessous
+          extraTotals={{
+            agihan: (Number(latihanKpiSettings.settings.agihan_elaun) || 0) + (Number(latihanKpiSettings.settings.agihan_sajian) || 0),
+            belanja: latihanList.reduce((sum, item) => sum + (parseFloat(item.elaun_latihan) || 0) + (parseFloat(item.kos_sajian) || 0), 0),
+          }}
+          renderKpiBreakdown={() => (
             <LatihanElaunSajianKpi
               latihanList={latihanList}
               settings={latihanKpiSettings.settings}

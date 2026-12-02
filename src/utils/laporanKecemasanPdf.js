@@ -68,10 +68,10 @@ export async function generateLaporanKecemasamPdf({ historiqueGrid }) {
   // ═══════════════════════════════════════════════════════════════
   // HEADER — logos
   // ═══════════════════════════════════════════════════════════════
-  const [madani, jata, apm, apmLabuan] = await Promise.all([
+  // Logo APM seul retiré : il est déjà présent dans le logo "APM Labuan" (logo + texte)
+  const [madani, jata, apmLabuan] = await Promise.all([
     safeLoadImage('madani.png'),
     safeLoadImage('jata.png'),
-    safeLoadImage('apm.png'),
     safeLoadImage('apm_labuan.png'),
   ]);
 
@@ -79,7 +79,7 @@ export async function generateLaporanKecemasamPdf({ historiqueGrid }) {
   const logoGap = 6;
   let lx = MARGIN;
   const ly = 6;
-  [madani, jata, apm, apmLabuan].filter(Boolean).forEach(logo => {
+  [madani, jata, apmLabuan].filter(Boolean).forEach(logo => {
     const lw = (logo.width / logo.height) * logoH;
     doc.addImage(logo.base64, 'PNG', lx, ly, lw, logoH);
     lx += lw + logoGap;
@@ -89,7 +89,7 @@ export async function generateLaporanKecemasamPdf({ historiqueGrid }) {
   doc.setDrawColor(210, 210, 210);
   doc.setLineWidth(0.4);
   doc.line(MARGIN, y, W - MARGIN, y);
-  y += 6;
+  y += 4;
 
   // ═══════════════════════════════════════════════════════════════
   // STAMP "BULAN ..." + TITRE
@@ -125,7 +125,7 @@ export async function generateLaporanKecemasamPdf({ historiqueGrid }) {
   doc.setTextColor(20, 40, 90);
   doc.text(`W.P LABUAN ${currentYear}`, W - MARGIN, y + 16, { align: 'right' });
 
-  y += stampH + 6;
+  y += stampH + 4;
 
   // ═══════════════════════════════════════════════════════════════
   // CALCUL DES TOTAUX DU MOIS COURANT
@@ -142,12 +142,13 @@ export async function generateLaporanKecemasamPdf({ historiqueGrid }) {
 
   // ═══════════════════════════════════════════════════════════════
   // GRILLE D'ICÔNES — 5 colonnes × 3 lignes, mise en page fixe et symétrique
+  // (hauteurs réduites pour que tout le rapport tienne sur 1 page A4)
   // ═══════════════════════════════════════════════════════════════
   const gridCols = 5;
   const gridRows = 3;
   const cellGap = 2;
   const cellW = (CONTENT_W - cellGap * (gridCols - 1)) / gridCols;
-  const cellH = 27;
+  const cellH = 23;
   const gridTop = y;
 
   GRID_ORDER.forEach((key, idx) => {
@@ -163,12 +164,12 @@ export async function generateLaporanKecemasamPdf({ historiqueGrid }) {
     doc.roundedRect(cx, cy, cellW, cellH, 1.5, 1.5, 'FD');
 
     // Zone haute : icône (gauche) + chiffre (droite), alignés sur le même axe vertical
-    const iconAreaH = 15;
-    const iconAreaY = cy + 3;
+    const iconAreaH = 12;
+    const iconAreaY = cy + 2;
     const icon = icons[key];
 
     if (icon) {
-      const iconSize = 13;
+      const iconSize = 11;
       const iw = (icon.width / icon.height) * iconSize;
       const iconX = cx + 4;
       const iconY = iconAreaY + (iconAreaH - iconSize) / 2;
@@ -196,13 +197,13 @@ export async function generateLaporanKecemasamPdf({ historiqueGrid }) {
     doc.setTextColor(40, 40, 45);
     const label = CATEGORY_LABELS[key] || key;
     const lines = doc.splitTextToSize(label, cellW - 5).slice(0, 2);
-    const labelStartY = cy + iconAreaH + 7;
+    const labelStartY = cy + iconAreaH + 6.5;
     lines.forEach((line, li) => {
       doc.text(line, cx + cellW / 2, labelStartY + li * 3.3, { align: 'center' });
     });
   });
 
-  y = gridTop + gridRows * cellH + (gridRows - 1) * cellGap + 4;
+  y = gridTop + gridRows * cellH + (gridRows - 1) * cellGap + 3;
 
   // ═══════════════════════════════════════════════════════════════
   // SECTION PETUNJUK
@@ -220,7 +221,7 @@ export async function generateLaporanKecemasamPdf({ historiqueGrid }) {
   const petunjukCols = 3;
   const colGap = 0;
   const colW = CONTENT_W / petunjukCols;
-  const rowH = 9;
+  const rowH = 6.5;
   const keyColW = 15;
 
   for (let ci = 0; ci < petunjukCols; ci++) {
@@ -313,7 +314,8 @@ export async function generateLaporanKecemasamPdf({ historiqueGrid }) {
     alternateRowStyles: { fillColor: [228, 238, 250] },
     bodyStyles: { fillColor: [255, 255, 255] },
     columnStyles: { 0: { halign: 'left', fontStyle: 'bold', cellWidth: 19 } },
-    margin: { left: MARGIN, right: MARGIN },
+    // bottom : le tableau s'arrête toujours au-dessus du bandeau de pied de page
+    margin: { left: MARGIN, right: MARGIN, bottom: 12 },
     didParseCell: (data) => {
       if (data.section === 'body' && data.row.index === 12) {
         data.cell.styles.fillColor = [250, 202, 62];
@@ -325,17 +327,21 @@ export async function generateLaporanKecemasamPdf({ historiqueGrid }) {
   // ═══════════════════════════════════════════════════════════════
   // FOOTER
   // ═══════════════════════════════════════════════════════════════
+  // Dessiné sur chaque page (par sécurité, si un jour le contenu déborde)
   const footerH = 8;
   const footerY = H - footerH;
-  doc.setFillColor(20, 30, 60);
-  doc.rect(0, footerY, W, footerH, 'F');
-  doc.setFontSize(7);
-  doc.setFont(undefined, 'bold');
-  doc.setTextColor(255, 255, 255);
-  doc.text(
-    'BAHAGIAN PENGURUSAN BENCANA DAN OPERASI // ANGKATAN PERTAHANAN AWAM MALAYSIA W.P LABUAN',
-    W / 2, footerY + footerH / 2 + 1.5, { align: 'center' }
-  );
+  for (let page = 1; page <= doc.getNumberOfPages(); page++) {
+    doc.setPage(page);
+    doc.setFillColor(20, 30, 60);
+    doc.rect(0, footerY, W, footerH, 'F');
+    doc.setFontSize(7);
+    doc.setFont(undefined, 'bold');
+    doc.setTextColor(255, 255, 255);
+    doc.text(
+      'BAHAGIAN PENGURUSAN BENCANA DAN OPERASI // ANGKATAN PERTAHANAN AWAM MALAYSIA W.P LABUAN',
+      W / 2, footerY + footerH / 2 + 1.5, { align: 'center' }
+    );
+  }
 
   doc.save(`laporan-kecemasan-${bulanLabel.toLowerCase()}-${currentYear}.pdf`);
 }

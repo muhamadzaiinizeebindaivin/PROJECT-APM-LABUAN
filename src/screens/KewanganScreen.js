@@ -8,6 +8,8 @@ import { useKewanganQuarterly } from '../hooks/useKewanganQuarterly';
 import { useUnitStaff } from '../hooks/useUnitStaff';
 import { useKpi } from '../hooks/useKpi';
 import { canEditSection } from '../permissions';
+import { useProgram } from '../hooks/useProgram';
+import ProgramSection from '../components/ProgramSection';
 import KpiSection from './pentadbiran/KpiSection';
 import { kewanganStyles as styles } from './kewangan/kewanganStyles';
 import { stickyHeaderStyles } from '../styles/stickyHeaderStyles';
@@ -19,6 +21,8 @@ import QuarterlySection from './kewangan/QuarterlySection';
 export default function KewanganScreen({ userRole }) {
   const [isEditMode, setIsEditMode] = useState(false);
   const canEdit = canEditSection(userRole, 'Kewangan');
+  // Senarai Program de cette page (financement éventuel via Latihan)
+  const program = useProgram('kewangan');
 
   const summary = useKewanganSummary();
   const budget = useKewanganBudget();
@@ -165,6 +169,9 @@ export default function KewanganScreen({ userRole }) {
           reorderStaff={unit.reorderStaff}
           onNotify={showNotification}
         />
+
+        {/* ---- Senarai Program (composant partagé) ---- */}
+        <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
       </ScrollView>
     </View>
   );

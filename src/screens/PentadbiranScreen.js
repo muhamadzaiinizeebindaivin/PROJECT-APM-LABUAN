@@ -7,6 +7,8 @@ import { usePentadbiranData } from '../hooks/usePentadbiranData';
 import { useKpi } from '../hooks/useKpi';
 import { useUnitStaff } from '../hooks/useUnitStaff';
 import { canEditSection } from '../permissions';
+import { useProgram } from '../hooks/useProgram';
+import ProgramSection from '../components/ProgramSection';
 import { pentadbiranStyles as styles } from './pentadbiran/pentadbiranStyles';
 import { stickyHeaderStyles } from '../styles/stickyHeaderStyles';
 import { Network } from 'lucide-react-native';
@@ -22,6 +24,8 @@ const KPI_SECTION = 'pentadbiran';
 export default function PentadbiranScreen({ userRole }) {
   const [isEditing, setIsEditing] = useState(false);
   const canEdit = canEditSection(userRole, 'Pentadbiran');
+  // Senarai Program de cette page (financement éventuel via Latihan)
+  const program = useProgram('pentadbiran');
   const { loading, pageData, updatedAt, saveData, updateField, updateArrayField, addArrayItem, removeArrayItem, restorePageData } = usePentadbiranData();
   const { kpiList, saveKpiItem, deleteKpiItem, reorderKpi, kpiUpdatedAt } = useKpi(KPI_SECTION);
   const editSnapshotRef = useRef(null);
@@ -187,6 +191,9 @@ export default function PentadbiranScreen({ userRole }) {
           reorderStaff={reorderStaff}
           onNotify={showNotification}
         />
+
+        {/* ---- Senarai Program (composant partagé) ---- */}
+        <ProgramSection program={program} isEditMode={canEdit && isEditing} onNotify={showNotification} />
       </ScrollView>
     </View>
   );

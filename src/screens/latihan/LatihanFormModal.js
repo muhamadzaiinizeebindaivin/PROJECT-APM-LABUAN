@@ -26,7 +26,10 @@ const webDateInputStyle = {
 
 const STATUS_OPTIONS = ['Berjaya', 'Akan Diadakan', 'Tidak Berjaya'];
 
-export default function LatihanFormModal({ visible, onClose, editingId, formData, setFormData, onSave, error, readOnly }) {
+// showBajetToggle : pages autres que Latihan — case "Bajet melalui Latihan" ;
+// Elaun / Kos Sajian n'apparaissent que si le programme est financé par Latihan.
+export default function LatihanFormModal({ visible, onClose, editingId, formData, setFormData, onSave, error, readOnly, showBajetToggle = false }) {
+  const showBudgetFields = !showBajetToggle || !!formData.bajet_latihan;
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
 
@@ -129,6 +132,35 @@ export default function LatihanFormModal({ visible, onClose, editingId, formData
             <Text style={shared.inputLabel}>Jumlah Peserta (Pax)</Text>
             <TextInput style={shared.input} placeholder="Cth: 50" placeholderTextColor={PALETTE.textMutedDark} keyboardType="numeric" value={formData.pax} onChangeText={(text) => setFormData({ ...formData, pax: text })} editable={!readOnly} />
 
+            {showBajetToggle && (
+              <TouchableOpacity
+                disabled={readOnly}
+                activeOpacity={0.8}
+                onPress={() => setFormData({ ...formData, bajet_latihan: !formData.bajet_latihan })}
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, marginBottom: 4,
+                  paddingHorizontal: 14, paddingVertical: 12, borderRadius: 10, borderWidth: 1.5,
+                  borderColor: formData.bajet_latihan ? PALETTE.orange : PALETTE.cardLightBorder,
+                  backgroundColor: formData.bajet_latihan ? PALETTE.softOrangeBg : '#fafafa',
+                }}
+              >
+                <View style={{
+                  width: 20, height: 20, borderRadius: 5, borderWidth: 2, alignItems: 'center', justifyContent: 'center',
+                  borderColor: formData.bajet_latihan ? PALETTE.orange : '#cbd5e1',
+                  backgroundColor: formData.bajet_latihan ? PALETTE.orange : 'transparent',
+                }}>
+                  {formData.bajet_latihan && <Text style={{ color: '#fff', fontSize: 12, fontWeight: '900' }}>✓</Text>}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 13, fontWeight: '800', color: PALETTE.textDark }}>Bajet melalui Latihan</Text>
+                  <Text style={{ fontSize: 11, color: PALETTE.textMutedDark, marginTop: 2 }}>
+                    Elaun & Sajian dikira dalam bajet Latihan, dan program dipaparkan di tab Latihan.
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            )}
+
+            {showBudgetFields && (
             <View style={shared.row}>
               <View style={shared.halfCol}>
                 <Text style={shared.inputLabel}>Elaun Latihan (RM)</Text>
@@ -139,6 +171,7 @@ export default function LatihanFormModal({ visible, onClose, editingId, formData
                 <TextInput style={shared.input} placeholder="Cth: 20.00" placeholderTextColor={PALETTE.textMutedDark} keyboardType="decimal-pad" value={formData.kos_sajian} onChangeText={(text) => setFormData({ ...formData, kos_sajian: text })} editable={!readOnly} />
               </View>
             </View>
+            )}
 
             <Text style={shared.inputLabel}>{readOnly ? 'Kumpulan Sasaran' : 'Kumpulan Sasaran (Boleh pilih lebih dari satu)'}</Text>
             <View style={shared.categoryWrap}>
@@ -158,7 +191,7 @@ export default function LatihanFormModal({ visible, onClose, editingId, formData
             {!readOnly && !!error && <Text style={{ fontSize: 12, color: '#dc2626', textAlign: 'center', marginBottom: 12 }}>{error}</Text>}
             {!readOnly && (
               <TouchableOpacity style={shared.saveButton} onPress={onSave}>
-                <Text style={shared.saveButtonText}>Simpan Latihan</Text>
+                <Text style={shared.saveButtonText}>Simpan Program</Text>
               </TouchableOpacity>
             )}
             <View style={{ height: 10 }} />

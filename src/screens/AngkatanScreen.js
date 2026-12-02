@@ -23,6 +23,8 @@ import { useAngkatanPameran } from '../hooks/useAngkatanPameran';
 import PameranTable from './angkatan/PameranTable';
 import { useKpi } from '../hooks/useKpi';
 import { canEditSection } from '../permissions';
+import { useProgram } from '../hooks/useProgram';
+import ProgramSection from '../components/ProgramSection';
 import KpiSection from './pentadbiran/KpiSection';
 
 import SummaryHeroCard from './angkatan/SummaryHeroCard';
@@ -47,6 +49,8 @@ const EMPLOYEES_PER_PAGE = 10;
 export default function AngkatanScreen({ userRole }) {
   const [isEditing, setIsEditing] = useState(false);
   const canEdit = canEditSection(userRole, 'Angkatan');
+  // Senarai Program de cette page (financement éventuel via Latihan)
+  const program = useProgram('angkatan');
   const { width: screenWidth } = useWindowDimensions();
   const isMobile = screenWidth < 768;
 
@@ -813,6 +817,9 @@ const [semakDataModalVisible, setSemakDataModalVisible] = useState(false);
           deleteUnitItem={unit.deleteStaffItem}
           reorderUnit={unit.reorderStaff}
         />
+
+        {/* ---- Senarai Program (composant partagé) ---- */}
+        <ProgramSection program={program} isEditMode={canEdit && isEditing} onNotify={showNotification} />
       </ScrollView>
 
       <EmployeeDetailModal

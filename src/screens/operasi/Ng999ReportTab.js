@@ -26,6 +26,11 @@ const STATUS_LIST = [
 ];
 const statusLabel = (key) => STATUS_LIST.find(s => s.key === key)?.label || 'Aktif';
 const statusColor = (key) => STATUS_LIST.find(s => s.key === key)?.color || '#3b82f6';
+// Nom complet de chaque catégorie ("KMU" → "Kes Menangkap Ular") pour la recherche
+const CATEGORY_NAMES = Object.fromEntries(CATEGORY_OPTIONS.map((o) => {
+  const [code, ...rest] = o.split(' - ');
+  return [code, rest.join(' - ')];
+}));
 const NON_SUCCESS_STATUSES = ['gagal', 'batal', 'tunda', 'diambil agensi lain', 'diserah ke agensi lain'];
 
 export default function Ng999ReportTab({ theme, isEditMode, onNotify }) {
@@ -39,6 +44,8 @@ export default function Ng999ReportTab({ theme, isEditMode, onNotify }) {
   const [filterYearOpen, setFilterYearOpen] = useState(false);
   const [filterMonthOpen, setFilterMonthOpen] = useState(false);
   const [filterDayOpen, setFilterDayOpen] = useState(false);
+  const [filterStatus, setFilterStatus] = useState(null); // null = Semua Status
+  const [filterStatusOpen, setFilterStatusOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState('ringkasan');
   const tableScrollRef = useRef(null);
@@ -67,23 +74,40 @@ export default function Ng999ReportTab({ theme, isEditMode, onNotify }) {
     ? ['Semua Hari', ...Array.from({ length: daysInFilterMonth }, (_, i) => String(i + 1))]
     : ['Semua Hari'];
 
+  // Kes pour la période (Tahun/Bulan/Hari) et le statut choisis — base du compteur "x / y kes"
+  const periodNgData = useMemo(() => ngData.filter((item) => {
+    if (filterDay !== null && new Date(item.tarikh).getDate() !== filterDay) return false;
+    if (filterStatus !== null && (item.status || 'active') !== filterStatus) return false;
+    return true;
+  }), [ngData, filterDay, filterStatus]);
+
+  // + recherche sur le code (KMU) ou le nom complet de la catégorie (Kes Menangkap Ular)
   const filteredNgData = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return ngData
-      .filter(item => {
-        if (filterDay !== null && new Date(item.tarikh).getDate() !== filterDay) return false;
-        if (q && !(item.category || '').toLowerCase().includes(q)) return false;
-        return true;
+    return periodNgData
+      .filter((item) => {
+        if (!q) return true;
+        const code = (item.category || '').toLowerCase();
+        const name = (CATEGORY_NAMES[item.category] || '').toLowerCase();
+        return code.includes(q) || name.includes(q);
       })
       .sort((a, b) => b.tarikh.localeCompare(a.tarikh));
-  }, [ngData, filterDay, searchQuery]);
+  }, [periodNgData, searchQuery]);
+
+  // Libellé du compteur : le code si un seul type de cas correspond (ex. "KMU"), sinon le texte cherché
+  const searchCountLabel = useMemo(() => {
+    const q = searchQuery.trim();
+    if (!q) return '';
+    const codes = [...new Set(filteredNgData.map((item) => item.category))];
+    return codes.length === 1 ? codes[0] : `"${q}"`;
+  }, [filteredNgData, searchQuery]);
 
   const totalRecordPages = Math.max(1, Math.ceil(filteredNgData.length / RECORDS_PER_PAGE));
   const pagedNgData = filteredNgData.slice((recordPage - 1) * RECORDS_PER_PAGE, recordPage * RECORDS_PER_PAGE);
 
   useEffect(() => {
     setRecordPage(1);
-  }, [filterMonth, filterDay, filterYear, searchQuery, viewMode]);
+  }, [filterMonth, filterDay, filterYear, filterStatus, searchQuery, viewMode]);
 
   useEffect(() => {
     if (tableScrollRef.current) tableScrollRef.current.scrollTo({ y: 0, animated: false });
@@ -262,7 +286,7 @@ export default function Ng999ReportTab({ theme, isEditMode, onNotify }) {
                   <Text style={{ fontSize: 14, fontWeight: '600', color: PALETTE.textDark }}>{filterMonth === null ? 'Semua Bulan' : BULAN_MS[filterMonth]}</Text>
                 </TouchableOpacity>
               </View>
-              <View style={isMobile ? { flexBasis: '100%' } : { flex: 1, opacity: filterMonth === null ? 0.5 : 1 }}>
+              <View style={isMobile ? { flexBasis: '48%', opacity: filterMonth === null ? 0.5 : 1 } : { flex: 1, opacity: filterMonth === null ? 0.5 : 1 }}>
                 <Text style={{ fontSize: 12, fontWeight: '700', color: PALETTE.textMutedDark, marginBottom: 6 }}>Hari</Text>
                 <TouchableOpacity
                   disabled={filterMonth === null}
@@ -272,12 +296,32 @@ export default function Ng999ReportTab({ theme, isEditMode, onNotify }) {
                   <Text style={{ fontSize: 14, fontWeight: '600', color: PALETTE.textDark }}>{filterDay === null ? 'Semua Hari' : filterDay}</Text>
                 </TouchableOpacity>
               </View>
+              <View style={isMobile ? { flexBasis: '48%' } : { flex: 1 }}>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: PALETTE.textMutedDark, marginBottom: 6 }}>Status</Text>
+                <TouchableOpacity
+                  onPress={() => setFilterStatusOpen(true)}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: filterStatus ? statusColor(filterStatus) : PALETTE.cardLightBorder, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#fff' }}
+                >
+                  {filterStatus !== null && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: statusColor(filterStatus) }} />}
+                  <Text style={{ fontSize: 14, fontWeight: '600', color: PALETTE.textDark }} numberOfLines={1}>
+                    {filterStatus === null ? 'Semua Status' : statusLabel(filterStatus)}
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
             <View style={{ paddingHorizontal: 16, marginBottom: 12 }}>
               <TextInput
                 style={[formStyles.inputField, { backgroundColor: PALETTE.surface, color: PALETTE.textDark, borderColor: PALETTE.cardLightBorder, borderWidth: 1, outlineStyle: 'none' }]}
                 placeholder="Cari kategori kes..." placeholderTextColor={PALETTE.textMutedDark}
                 value={searchQuery} onChangeText={setSearchQuery} />
+              {/* Compteur : "500 kes" ou, en recherche, "KMU – 10 / 500 kes" */}
+              {!loadingNg && (
+                <Text style={{ marginTop: 8, fontSize: 13, fontWeight: '700', color: PALETTE.textMutedDark }}>
+                  {searchQuery.trim()
+                    ? <><Text style={{ color: PALETTE.orange, fontWeight: '900' }}>{searchCountLabel} – {filteredNgData.length}</Text> / {periodNgData.length} kes</>
+                    : `${periodNgData.length} kes`}
+                </Text>
+              )}
             </View>
             {isEditMode && (
               <View style={{ paddingHorizontal: 16, marginBottom: 12, flexDirection: 'row', justifyContent: 'flex-end' }}>
@@ -608,6 +652,40 @@ export default function Ng999ReportTab({ theme, isEditMode, onNotify }) {
                   >
                     <Text style={{ fontSize: 16, fontWeight: isSelected ? '800' : '600', color: isSelected ? PALETTE.orange : PALETTE.textDark }}>{opt}</Text>
                     {isSelected && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: PALETTE.orange }} />}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
+
+      {/* --- Pilih Status --- */}
+      <Modal visible={filterStatusOpen} transparent animationType="fade" onRequestClose={() => setFilterStatusOpen(false)}>
+        <TouchableOpacity style={formStyles.modalOverlay} activeOpacity={1} onPress={() => setFilterStatusOpen(false)}>
+          <TouchableOpacity activeOpacity={1} style={[formStyles.modalContent, { backgroundColor: PALETTE.cardLight, maxWidth: 440, maxHeight: '85%' }]}>
+            <View style={formStyles.modalHeader}>
+              <Text style={{ fontSize: 18, fontWeight: '800', color: PALETTE.textDark }}>Pilih Status</Text>
+              <TouchableOpacity onPress={() => setFilterStatusOpen(false)}>
+                <X size={24} color={PALETTE.textMutedDark} />
+              </TouchableOpacity>
+            </View>
+            <ScrollView contentContainerStyle={{ gap: 8 }}>
+              {[{ key: null, label: 'Semua Status', color: PALETTE.orange }, ...STATUS_LIST].map((opt) => {
+                const isSelected = filterStatus === opt.key;
+                return (
+                  <TouchableOpacity
+                    key={opt.key ?? 'semua'}
+                    onPress={() => { setFilterStatus(opt.key); setFilterStatusOpen(false); }}
+                    style={{
+                      flexDirection: 'row', alignItems: 'center', gap: 10,
+                      paddingHorizontal: 18, paddingVertical: 16, borderRadius: 12,
+                      borderWidth: 1.5, borderColor: isSelected ? opt.color : PALETTE.cardLightBorder,
+                      backgroundColor: isSelected ? opt.color + '14' : '#fff',
+                    }}
+                  >
+                    <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: opt.color }} />
+                    <Text style={{ flex: 1, fontSize: 16, fontWeight: isSelected ? '800' : '600', color: isSelected ? opt.color : PALETTE.textDark }}>{opt.label}</Text>
                   </TouchableOpacity>
                 );
               })}

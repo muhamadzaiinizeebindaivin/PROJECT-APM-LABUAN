@@ -16,9 +16,13 @@ import { appStyles as shared } from '../styles/appStyles';
 import { stickyHeaderStyles } from '../styles/stickyHeaderStyles';
 import { PALETTE } from '../constants/palette';
 import { canEditSection } from '../permissions';
+import { useProgram } from '../hooks/useProgram';
+import ProgramSection from '../components/ProgramSection';
 
 const SekretariatScreen = ({ theme, userRole }) => {
   const canEdit = canEditSection(userRole, 'Sekretariat');
+  // Senarai Program de cette page (financement éventuel via Latihan)
+  const program = useProgram('sekretariat');
   const [activeTab, setActiveTab] = useState('JPBD');
   const [isEditMode, setIsEditMode] = useState(false);
   const { width: screenWidth } = useWindowDimensions();
@@ -246,6 +250,9 @@ const SekretariatScreen = ({ theme, userRole }) => {
 
           {/* ---- Section CATATAN (commune à tous les onglets) ---- */}
           <CatatanSection isEditMode={canEdit && isEditMode} onNotify={showNotification} />
+
+          {/* ---- Senarai Program (composant partagé) ---- */}
+          <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
         </ScrollView>
       )}
 

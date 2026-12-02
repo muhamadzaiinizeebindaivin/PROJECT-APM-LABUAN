@@ -28,7 +28,9 @@ const linkBadgeText = (item) => {
   return null;
 };
 
-export default function BudgetSection({ budgetData, loading, isEditMode, saveBudgetItem, deleteBudgetItem, deleteCategory, renameCategory, onNotify, renderKpiOverride, children }) {
+// extraTotals         : montants venant d'ailleurs ajoutés aux 3 cartes (ex. Latihan : Elaun + Sajian)
+// renderKpiBreakdown  : détail affiché sous les 3 cartes (ex. Latihan : cartes Elaun / Sajian)
+export default function BudgetSection({ budgetData, loading, isEditMode, saveBudgetItem, deleteBudgetItem, deleteCategory, renameCategory, onNotify, renderKpiOverride, extraTotals, renderKpiBreakdown, children }) {
   const { width: screenWidth } = useWindowDimensions();
   const isMobile = screenWidth < 768;
   const [modalVisible, setModalVisible] = useState(false);
@@ -173,8 +175,8 @@ export default function BudgetSection({ budgetData, loading, isEditMode, saveBud
 
   // La ligne "Jumlah" contient déjà les autres lignes : exclue des totaux (sinon comptée deux fois)
   const countedItems = budgetData.filter((item) => !item.isJumlah);
-  const totalAgihan = countedItems.reduce((sum, item) => sum + parseCurrency(item.agihan), 0);
-  const totalBelanja = countedItems.reduce((sum, item) => sum + parseCurrency(item.belanja), 0);
+  const totalAgihan = countedItems.reduce((sum, item) => sum + parseCurrency(item.agihan), 0) + (extraTotals?.agihan || 0);
+  const totalBelanja = countedItems.reduce((sum, item) => sum + parseCurrency(item.belanja), 0) + (extraTotals?.belanja || 0);
   const baki = totalAgihan - totalBelanja;
 
   const grouped = budgetData.reduce((acc, item) => {
@@ -390,6 +392,8 @@ export default function BudgetSection({ budgetData, loading, isEditMode, saveBud
               </View>
             </View>
           )}
+
+          {renderKpiBreakdown?.()}
 
           {children}
 

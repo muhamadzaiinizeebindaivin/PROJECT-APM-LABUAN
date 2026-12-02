@@ -29,7 +29,8 @@ export function useKewanganLinkedSources() {
 
   const fetchSources = useCallback(async () => {
     const [latihanRes, settingsRes, operasiRes, angkatanRes] = await Promise.all([
-      supabaseSandbox.from('latihan').select('elaun_latihan, kos_sajian'),
+      // Seuls les programmes financés par Latihan (toutes pages confondues)
+      supabaseSandbox.from('latihan').select('elaun_latihan, kos_sajian').eq('bajet_latihan', true),
       supabaseSandbox.from('latihan_kpi_settings').select('agihan_elaun, agihan_sajian').eq('id', 1).maybeSingle(),
       supabaseSandbox.from('operasi_budget').select('agihan, belanja').eq('sumber', 'myaspa_o'),
       supabaseSandbox.from('angkatan_budget').select('agihan, belanja').eq('sumber', 'myaspa_p'),
