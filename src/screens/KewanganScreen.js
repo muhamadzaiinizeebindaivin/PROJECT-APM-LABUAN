@@ -160,6 +160,9 @@ export default function KewanganScreen({ userRole }) {
           onNotify={showNotification}
         />
 
+        {/* ---- Senarai Program (composant partagé) ---- */}
+        <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
+
         <UnitInfoCard
           staffList={unit.staffList}
           loading={unit.loading}
@@ -169,9 +172,6 @@ export default function KewanganScreen({ userRole }) {
           reorderStaff={unit.reorderStaff}
           onNotify={showNotification}
         />
-
-        {/* ---- Senarai Program (composant partagé) ---- */}
-        <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
       </ScrollView>
     </View>
   );

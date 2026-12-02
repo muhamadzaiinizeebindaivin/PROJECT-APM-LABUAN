@@ -233,6 +233,9 @@ export default function LogistikScreen({ userRole }) {
           )}
         </View>
 
+        {/* ---- Senarai Program (composant partagé) ---- */}
+        <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
+
         <UnitInfoCard
           staffList={unit.staffList}
           loading={unit.loading}
@@ -241,9 +244,6 @@ export default function LogistikScreen({ userRole }) {
           deleteStaffItem={unit.deleteStaffItem}
           reorderStaff={unit.reorderStaff}
         />
-
-        {/* ---- Senarai Program (composant partagé) ---- */}
-        <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
       </ScrollView>
 
       <AssetViewModal visible={viewModalVisible} onClose={() => setViewModalVisible(false)} asset={selectedAsset} />

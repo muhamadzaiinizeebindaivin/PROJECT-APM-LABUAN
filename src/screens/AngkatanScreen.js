@@ -809,6 +809,9 @@ const [semakDataModalVisible, setSemakDataModalVisible] = useState(false);
           <AngkatanKemaskiniAdminScreen />
         )}
 
+        {/* ---- Senarai Program (composant partagé) ---- */}
+        <ProgramSection program={program} isEditMode={canEdit && isEditing} onNotify={showNotification} />
+
         <AngkatanUnitSection
           unitList={unit.staffList}
           loadingUnit={unit.loading}
@@ -817,9 +820,6 @@ const [semakDataModalVisible, setSemakDataModalVisible] = useState(false);
           deleteUnitItem={unit.deleteStaffItem}
           reorderUnit={unit.reorderStaff}
         />
-
-        {/* ---- Senarai Program (composant partagé) ---- */}
-        <ProgramSection program={program} isEditMode={canEdit && isEditing} onNotify={showNotification} />
       </ScrollView>
 
       <EmployeeDetailModal

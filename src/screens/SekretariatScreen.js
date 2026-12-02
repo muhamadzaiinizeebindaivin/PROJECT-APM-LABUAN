@@ -165,6 +165,9 @@ const SekretariatScreen = ({ theme, userRole }) => {
 
           <View style={styles.sectionDivider} />
 
+          {/* ---- Senarai Program (composant partagé) ---- */}
+          <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
+
           {/* ---- Section Unit Bertanggungjawab (commune à tous les onglets) ---- */}
           <View style={styles.unitSection}>
             <View style={shared.sectionHeaderRow}>
@@ -250,9 +253,6 @@ const SekretariatScreen = ({ theme, userRole }) => {
 
           {/* ---- Section CATATAN (commune à tous les onglets) ---- */}
           <CatatanSection isEditMode={canEdit && isEditMode} onNotify={showNotification} />
-
-          {/* ---- Senarai Program (composant partagé) ---- */}
-          <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
         </ScrollView>
       )}
 

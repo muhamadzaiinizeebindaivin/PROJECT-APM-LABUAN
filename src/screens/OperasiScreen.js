@@ -174,6 +174,11 @@ export default function OperasiScreen({ theme, userRole }) {
           {activeTab === 'report' && <Ng999ReportTab theme={theme} userRole={userRole} isEditMode={isEditMode} onNotify={showNotification} />}
           {activeTab === 'cemas' && <PertolonganCemasTab theme={theme} userRole={userRole} isEditMode={isEditMode} />}
 
+          {/* ---- Senarai Program (composant partagé) ---- */}
+          <View style={{ paddingHorizontal: 16 }}>
+            <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
+          </View>
+
           <View style={{ paddingHorizontal: 16 }}>
             <AngkatanUnitSection
               unitList={unit.staffList}
@@ -184,10 +189,6 @@ export default function OperasiScreen({ theme, userRole }) {
               reorderUnit={unit.reorderStaff}
               title="UNIT OPERASI"
             />
-          </View>
-          {/* ---- Senarai Program (composant partagé) ---- */}
-          <View style={{ paddingHorizontal: 16 }}>
-            <ProgramSection program={program} isEditMode={canEdit && isEditMode} onNotify={showNotification} />
           </View>
         </ScrollView>
       )}

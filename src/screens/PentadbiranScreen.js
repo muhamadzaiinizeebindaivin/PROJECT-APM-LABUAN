@@ -180,6 +180,9 @@ export default function PentadbiranScreen({ userRole }) {
         />
         <ComplianceSection pageData={pageData} isEditing={isEditing} updateField={updateField} onSave={persistPageData} onNotify={showNotification} />
         <WaranTable pageData={pageData} isEditing={isEditing} updateArrayField={updateArrayField} onSave={persistPageData} onNotify={showNotification} />
+        {/* ---- Senarai Program (composant partagé) ---- */}
+        <ProgramSection program={program} isEditMode={canEdit && isEditing} onNotify={showNotification} />
+
         <UnitSection
           pageData={pageData}
           isEditing={isEditing}
@@ -191,9 +194,6 @@ export default function PentadbiranScreen({ userRole }) {
           reorderStaff={reorderStaff}
           onNotify={showNotification}
         />
-
-        {/* ---- Senarai Program (composant partagé) ---- */}
-        <ProgramSection program={program} isEditMode={canEdit && isEditing} onNotify={showNotification} />
       </ScrollView>
     </View>
   );
