@@ -69,8 +69,10 @@ export function useHotspots(onNotify) {
   };
 
   const handleSaveHotspot = async () => {
-    if (!formHotspot.ref_no || !formHotspot.river || !formHotspot.area) {
-      return Alert.alert('Ralat', 'Sila masukkan No. Rujukan, maklumat Sungai/Lokasi dan Kawasan.');
+    // Seul "Lokasi" (colonne river) est obligatoire : No. Rujukan / Kawasan retirés du formulaire
+    if (!(formHotspot.river || '').trim()) {
+      onNotify?.('error', 'Sila masukkan Lokasi.');
+      return;
     }
 
     const payload = {

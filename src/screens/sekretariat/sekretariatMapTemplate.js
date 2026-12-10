@@ -69,6 +69,8 @@ export function buildSekretariatMapHtml({ theme, userRole, pemantauanIconUrl }) 
           // ── Lieux fixes (PKOD, PDPA…) — voir constants/mapLandmarks.js ──
           var LANDMARKS = ${JSON.stringify(MAP_LANDMARKS)};
           var LANDMARK_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>';
+          // Calque "Premis" (PKOD / PDPA) — peut être masqué via SET_LAYERS
+          var premisLayer = L.layerGroup().addTo(map);
           LANDMARKS.forEach(function(lm) {
             var icon = L.divIcon({
               className: '',
@@ -87,7 +89,7 @@ export function buildSekretariatMapHtml({ theme, userRole, pemantauanIconUrl }) 
                           '<div style="font-size:12px;color:#1f1a16;">📞 ' + lm.phone + '</div>' +
                           '<div style="font-size:11px;color:#7a6a5c;margin-top:4px;">' + lm.note + '</div>' +
                         '</div>';
-            L.marker([lm.lat, lm.lng], { icon: icon, zIndexOffset: 500 }).addTo(map).bindPopup(popup);
+            L.marker([lm.lat, lm.lng], { icon: icon, zIndexOffset: 500 }).addTo(premisLayer).bindPopup(popup);
           });
 
           window.addEventListener('resize', function() {
@@ -133,6 +135,17 @@ export function buildSekretariatMapHtml({ theme, userRole, pemantauanIconUrl }) 
           // Bencana : plus de regroupement — chaque point s'affiche individuellement
           var bencanaCluster = L.layerGroup().addTo(map);
           var pemantauanCluster = L.layerGroup().addTo(map);
+          // Pemantau en ligne (id préfixé "p:") : calque séparé des agences pour pouvoir
+          // être masqué avec les titik pemantauan (bouton "Pemantauan")
+          var pemantauMemberLayer = L.layerGroup().addTo(map);
+          var isPemantauId = function(id) { return String(id).indexOf('p:') === 0; };
+          var agencyGroupFor = function(id) { return isPemantauId(id) ? pemantauMemberLayer : agencyCluster; };
+
+          // Lokasi hotspot / PPS (tableau de bord Sekretariat) : un calque par catégorie
+          var hotspotGroups = {};
+          var ppsGroups = {};
+          // null = tout visible (carte interne Sekretariat, qui n'envoie jamais SET_LAYERS)
+          var layerState = { premis: true, agensi: true, pemantauan: true, hotspot: null, pps: null };
           var PEMANTAUAN_ICON = ${JSON.stringify(pemantauanIconUrl || '')};
 
           // Chemins SVG (style Lucide) pour une petite icône optionnelle au
@@ -233,6 +246,77 @@ export function buildSekretariatMapHtml({ theme, userRole, pemantauanIconUrl }) 
             markerAnimations[id] = requestAnimationFrame(step);
           }
 
+          // ── Calques affichables / masquables (boutons du tableau de bord) ──
+          var setGroupVisible = function(group, visible) {
+            if (visible) { if (!map.hasLayer(group)) map.addLayer(group); }
+            else if (map.hasLayer(group)) map.removeLayer(group);
+          };
+          var isKeyVisible = function(list, key) { return list === null || list.indexOf(key) !== -1; };
+          var applyLayers = function() {
+            setGroupVisible(premisLayer, layerState.premis);
+            setGroupVisible(agencyCluster, layerState.agensi);
+            setGroupVisible(pemantauMemberLayer, layerState.pemantauan);
+            setGroupVisible(pemantauanCluster, layerState.pemantauan);
+            Object.keys(hotspotGroups).forEach(function(k) { setGroupVisible(hotspotGroups[k], isKeyVisible(layerState.hotspot, k)); });
+            Object.keys(ppsGroups).forEach(function(k) { setGroupVisible(ppsGroups[k], isKeyVisible(layerState.pps, k)); });
+          };
+
+          // Marqueur carré arrondi (hotspot / PPS), distinct des pins bencana
+          var PPS_ICON_PATH = '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>';
+          var createTileIcon = function(color, iconPath, round, dotColor) {
+            return L.divIcon({
+              className: '',
+              html: '<div style="position:relative;width:26px;height:26px;border-radius:' + (round ? '50%' : '7px') + ';background:' + color + ';border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;">' +
+                      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + iconPath + '</svg>' +
+                      (dotColor ? '<div style="position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:' + dotColor + ';border:2px solid #fff;"></div>' : '') +
+                    '</div>',
+              iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -14]
+            });
+          };
+
+          // Popup texte (textContent : aucun HTML injecté depuis les données)
+          var buildInfoPopup = function(kicker, kickerColor, title, rows, badge) {
+            var div = document.createElement('div');
+            div.className = 'custom-popup';
+            div.style.textAlign = 'left';
+            div.style.minWidth = '180px';
+            var k = document.createElement('div');
+            k.style.cssText = 'font-size:10px;font-weight:800;letter-spacing:1px;margin-bottom:2px;color:' + kickerColor;
+            k.textContent = kicker;
+            div.appendChild(k);
+            var t = document.createElement('strong');
+            t.textContent = title || '-';
+            div.appendChild(t);
+            rows.forEach(function(r) {
+              if (r[1] === null || r[1] === undefined || r[1] === '') return;
+              var sEl = document.createElement('span');
+              sEl.className = 'sub';
+              sEl.style.marginBottom = '2px';
+              sEl.textContent = r[0] + ': ' + r[1];
+              div.appendChild(sEl);
+            });
+            if (badge) {
+              var b = document.createElement('span');
+              b.className = 'badge';
+              b.style.marginTop = '4px';
+              b.style.background = badge.bg;
+              b.style.color = badge.color;
+              b.textContent = badge.text;
+              div.appendChild(b);
+            }
+            return div;
+          };
+
+          var rebuildGroups = function(groups, items, makeMarker) {
+            Object.keys(groups).forEach(function(k) { map.removeLayer(groups[k]); delete groups[k]; });
+            items.forEach(function(it) {
+              var lat = Number(it.lat), lng = Number(it.lng);
+              if (!isFinite(lat) || !isFinite(lng)) return;
+              if (!groups[it.key]) groups[it.key] = L.layerGroup();
+              groups[it.key].addLayer(makeMarker(it, lat, lng));
+            });
+          };
+
           window.parent.postMessage(JSON.stringify({ type: 'MAP_READY' }), '*');
 
           window.addEventListener('message', function(event) {
@@ -244,7 +328,7 @@ export function buildSekretariatMapHtml({ theme, userRole, pemantauanIconUrl }) 
               var currentIds = data.payload.map(function(a) { return a.id; });
               Object.keys(agencyMarkers).forEach(function(id) {
                 if (currentIds.indexOf(id) === -1) {
-                  agencyCluster.removeLayer(agencyMarkers[id]);
+                  agencyGroupFor(id).removeLayer(agencyMarkers[id]);
                   delete agencyMarkers[id];
                 }
               });
@@ -296,7 +380,7 @@ export function buildSekretariatMapHtml({ theme, userRole, pemantauanIconUrl }) 
                   agencyMarkers[a.id] = L.marker([a.lat, a.lng], { icon: createAgencyIcon(a.color, a.logo, a.noOutline, a.icon) })
                     .bindPopup(buildAgencyPopup(a))
                     .bindTooltip(a.agency, { direction: 'top', offset: [0, -20], className: 'agency-name-tooltip' });
-                  agencyCluster.addLayer(agencyMarkers[a.id]);
+                  agencyGroupFor(a.id).addLayer(agencyMarkers[a.id]);
                 }
               });
 
@@ -308,6 +392,29 @@ export function buildSekretariatMapHtml({ theme, userRole, pemantauanIconUrl }) 
               } else if (data.lat && data.lng) {
                 map.setView([data.lat, data.lng], Math.max(map.getZoom(), 16), { animate: true });
               }
+            } else if (data.type === 'UPDATE_HOTSPOT_LOCATIONS') {
+              rebuildGroups(hotspotGroups, data.payload, function(h, lat, lng) {
+                return L.marker([lat, lng], { icon: createTileIcon(h.color, BENCANA_ICON_PATHS[h.icon] || BENCANA_ICON_PATHS.MapPin, true) })
+                  .bindPopup(buildInfoPopup('HOTSPOT · ' + (h.label || ''), h.color, h.river || h.area || 'Hotspot', []));
+              });
+              applyLayers();
+            } else if (data.type === 'UPDATE_PPS_LOCATIONS') {
+              rebuildGroups(ppsGroups, data.payload, function(p, lat, lng) {
+                return L.marker([lat, lng], { icon: createTileIcon(p.color, PPS_ICON_PATH, false, p.ok ? null : p.statusColor) })
+                  .bindPopup(buildInfoPopup('PPS · ' + (p.label || ''), p.color, p.name, [
+                    ['Kapasiti', p.capacity ? p.capacity + ' pax' : ''], ['Tarikh Digunakan', p.tarikh], ['Catatan', p.catatan]
+                  ], { text: p.statusLabel || '-', bg: p.statusSoft || '#f1f5f9', color: p.statusColor || '#334155' }));
+              });
+              applyLayers();
+            } else if (data.type === 'SET_LAYERS') {
+              layerState = {
+                premis: data.premis !== false,
+                agensi: data.agensi !== false,
+                pemantauan: data.pemantauan !== false,
+                hotspot: Array.isArray(data.hotspot) ? data.hotspot : null,
+                pps: Array.isArray(data.pps) ? data.pps : null
+              };
+              applyLayers();
             } else if (data.type === 'UPDATE_BENCANA') {
               var currentBencanaIds = data.payload.map(function(b) { return b.id; });
               Object.keys(bencanaMarkers).forEach(function(id) {

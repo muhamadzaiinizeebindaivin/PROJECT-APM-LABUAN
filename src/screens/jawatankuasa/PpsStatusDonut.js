@@ -4,6 +4,7 @@ import { View, Text, Platform, ScrollView, StyleSheet } from 'react-native';
 import { CheckCircle2, XCircle } from 'lucide-react-native';
 import Card from './Card';
 import { CMD, isPpsOk } from './commandPalette';
+import { ppsStatusMeta, ppsCatatan } from '../../constants/ppsStatus';
 
 const SIZE = 120;
 const STROKE = 14;
@@ -28,10 +29,12 @@ function PpsGroup({ title, items, color, softColor, Icon, showIssue }) {
               <View style={{ flex: 1 }}>
                 <Text style={styles.ppsName} numberOfLines={1}>{p.name}</Text>
                 <Text style={styles.ppsMeta}>
-                  Zon {p.zone || '-'}{p.capacity ? ` · ${p.capacity} pax` : ''}
+                  {[p.type, p.capacity ? `${p.capacity} pax` : null].filter(Boolean).join(' · ') || '-'}
                 </Text>
-                {showIssue && !!p.status && (
-                  <Text style={styles.ppsIssue} numberOfLines={2}>{p.status.trim()}</Text>
+                {showIssue && (
+                  <Text style={[styles.ppsIssue, { color: ppsStatusMeta(p).color }]} numberOfLines={2}>
+                    {ppsStatusMeta(p).label}{ppsCatatan(p) ? ` — ${ppsCatatan(p)}` : ''}
+                  </Text>
                 )}
               </View>
             </View>
@@ -51,8 +54,8 @@ export default function PpsStatusDonut({ ppsList }) {
   const okLength = total > 0 ? (C * ok) / total : 0;
 
   const rows = [
-    { label: 'OK (sedia digunakan)', value: ok, color: CMD.green },
-    { label: 'Tidak OK', value: notOk, color: CMD.red },
+    { label: 'Tersedia', value: ok, color: CMD.green },
+    { label: 'Isu / Tidak Boleh Digunakan', value: notOk, color: CMD.red },
   ];
 
   return (
@@ -85,8 +88,8 @@ export default function PpsStatusDonut({ ppsList }) {
 
       {/* Senarai : Tidak OK d'abord (le plus important), puis OK */}
       <View style={styles.groups}>
-        <PpsGroup title="Tidak OK" items={notOkList} color={CMD.red} softColor={CMD.redSoft} Icon={XCircle} showIssue />
-        <PpsGroup title="OK (sedia)" items={okList} color={CMD.green} softColor={CMD.greenSoft} Icon={CheckCircle2} />
+        <PpsGroup title="Isu / Tidak Boleh Digunakan" items={notOkList} color={CMD.red} softColor={CMD.redSoft} Icon={XCircle} showIssue />
+        <PpsGroup title="Tersedia" items={okList} color={CMD.green} softColor={CMD.greenSoft} Icon={CheckCircle2} />
       </View>
     </Card>
   );

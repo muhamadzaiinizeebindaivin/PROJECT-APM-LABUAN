@@ -2,6 +2,7 @@
 //
 // Couleurs du tableau de bord Jawatankuasa, reprises du thème du site (constants/palette.js).
 import { PALETTE } from '../../constants/palette';
+import { isPpsTersedia } from '../../constants/ppsStatus';
 
 export const CMD = {
   bg: PALETTE.softOrangeBg,
@@ -23,7 +24,8 @@ export const CMD = {
 
 // Le statut PPS est un texte libre : "OK" ou la description du problème.
 // Tolère les espaces et la casse ("ok", " OK ").
-export const isPpsOk = (p) => (p?.status || '').trim().toUpperCase() === 'OK';
+// Statut en 3 choix (constants/ppsStatus.js) : "OK" = Tersedia ; Isu et Tidak Boleh Digunakan = Tidak OK
+export const isPpsOk = (p) => isPpsTersedia(p);
 
 // Un agent est considéré "en ligne" seulement si sa position a été mise à jour récemment
 // (un téléphone fermé sans arrêter le suivi reste sinon "Online" indéfiniment).

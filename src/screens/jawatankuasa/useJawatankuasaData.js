@@ -9,6 +9,7 @@ import { useOnlinePemantauan } from '../../hooks/useOnlinePemantauan';
 import { useBencanaPoints } from '../../hooks/useBencanaPoints';
 import { usePemantauanPoints } from '../../hooks/usePemantauanPoints';
 import { useHotspotCategories } from '../../hooks/useHotspotCategories';
+import { usePpsCategories } from '../../hooks/usePpsCategories';
 import { useAgencyDirectory } from '../sekretariat/peta/useAgencyDirectory';
 import { ONLINE_FRESHNESS_MS, isPpsOk } from './commandPalette';
 
@@ -42,8 +43,9 @@ export function useJawatankuasaData() {
   const { pemantauanPoints } = usePemantauanPoints();
   const { categories: hotspotCategories } = useHotspotCategories();
   const { agencyNames, getAgencyColor, getAgencyLogo } = useAgencyDirectory();
-  const ppsList = useLiveTable('pps_list', 'id, name, zone, capacity, status', 'name');
-  const hotspotList = useLiveTable('hotspots', 'id, category, ref_no, river, area', null);
+  const { ppsCategories } = usePpsCategories();
+  const ppsList = useLiveTable('pps_list', 'id, name, type, capacity, status, catatan_status, tarikh_digunakan, latitude, longitude', 'name');
+  const hotspotList = useLiveTable('hotspots', 'id, category, ref_no, river, area, latitude, longitude', null);
 
   // Recalcule la fraîcheur des positions chaque minute, même sans nouvelle donnée
   const [now, setNow] = useState(Date.now());
@@ -119,7 +121,7 @@ export function useJawatankuasaData() {
     pemantauanAktif,
     // carte
     activeAgencies, activePemantauan, bencanaPoints, pemantauanPoints,
-    hotspotCategories, agencyNames, getAgencyColor, getAgencyLogo,
+    hotspotCategories, ppsCategories, agencyNames, getAgencyColor, getAgencyLogo,
     // blocs
     stats, availableYears, monthlyTrend, ppsList, hotspotList, laporanTerkini,
   };

@@ -8,6 +8,9 @@ import {
 import { usePpsList } from '../../hooks/usePpsList';
 import { usePpsCategories } from '../../hooks/usePpsCategories';
 import HoverTip from '../../components/HoverTip';
+import PilihLokasiModal from '../../components/PilihLokasiModal';
+import { PPS_STATUS, ppsStatusMeta, ppsCatatan } from '../../constants/ppsStatus';
+import { MapPin as LokasiIcon } from 'lucide-react-native';
 import { appStyles as styles } from '../../styles/appStyles';
 import { PALETTE } from '../../constants/palette';
 
@@ -43,6 +46,9 @@ export default function PpsSection({ userRole, isEditMode, onNotify }) {
   } = usePpsList(onNotify);
 
   const { ppsCategories, addPpsCategory, updatePpsCategory, deletePpsCategory } = usePpsCategories();
+  // Lokasi PPS sur la carte (tableau de bord Sekretariat)
+  const [pilihLokasiOpen, setPilihLokasiOpen] = useState(false);
+  const hasLokasi = formPps.latitude !== '' && formPps.latitude != null && formPps.longitude !== '' && formPps.longitude != null;
 
   const typeOf = (pps) => (ppsCategories.some((t) => t.key === pps.type) ? pps.type : 'Lain-Lain');
   const currentType = ppsCategories.find((t) => t.key === selectedType) || null;
@@ -225,21 +231,21 @@ export default function PpsSection({ userRole, isEditMode, onNotify }) {
                 style={ppsStyles.ppsCard}
               >
                 <View style={ppsStyles.ppsHeader}>
-                  <View style={[ppsStyles.ppsIconBox, { backgroundColor: pps.status === 'OK' ? currentColor : PALETTE.danger }]}>
+                  <View style={[ppsStyles.ppsIconBox, { backgroundColor: ppsStatusMeta(pps).key === 'Tersedia' ? currentColor : ppsStatusMeta(pps).color }]}>
                     <CurrentIcon size={18} color={PALETTE.white} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <View style={ppsStyles.ppsNameRow}>
                       <Text style={ppsStyles.ppsName}>{pps.name}</Text>
-                      {pps.status === 'OK' ? (
-                        <View style={ppsStyles.statusOk}><Text style={ppsStyles.statusOkText}>SEDIA</Text></View>
-                      ) : (
-                        <View style={ppsStyles.statusIssue}><Text style={ppsStyles.statusIssueText}>ISU</Text></View>
-                      )}
+                      <View style={{ backgroundColor: ppsStatusMeta(pps).soft, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 }}>
+                        <Text style={{ fontSize: 9, fontWeight: '800', color: ppsStatusMeta(pps).color }}>{ppsStatusMeta(pps).label.toUpperCase()}</Text>
+                      </View>
                     </View>
                     <View style={ppsStyles.ppsTags}>
-                      <View style={ppsStyles.tagZone}><Text style={ppsStyles.tagText}>Zon {pps.zone || '-'}</Text></View>
                       <View style={ppsStyles.tagCap}><Text style={ppsStyles.tagText}>{pps.capacity} Pax</Text></View>
+                      {!!pps.tarikh_digunakan && (
+                        <View style={ppsStyles.tagZone}><Text style={ppsStyles.tagText}>Digunakan {new Date(pps.tarikh_digunakan).toLocaleDateString('ms-MY')}</Text></View>
+                      )}
                     </View>
                   </View>
 
@@ -259,10 +265,10 @@ export default function PpsSection({ userRole, isEditMode, onNotify }) {
                   ) : null}
                 </View>
 
-                {pps.status !== 'OK' ? (
+                {ppsStatusMeta(pps).key !== 'Tersedia' && !!ppsCatatan(pps) ? (
                   <View style={ppsStyles.alertBox}>
-                    <AlertCircle size={16} color={PALETTE.danger} />
-                    <Text style={ppsStyles.alertText}>{pps.status}</Text>
+                    <AlertCircle size={16} color={ppsStatusMeta(pps).color} />
+                    <Text style={ppsStyles.alertText}>{ppsCatatan(pps)}</Text>
                   </View>
                 ) : null}
               </TouchableOpacity>
@@ -281,16 +287,8 @@ export default function PpsSection({ userRole, isEditMode, onNotify }) {
             <ScrollView contentContainerStyle={styles.modalForm}>
               <Text style={styles.inputLabel}>Nama Pusat Pemindahan (PPS)</Text>
               <TextInput style={[styles.input, !canEditPps && { color: PALETTE.textMutedDark, outlineStyle: 'none' }]} placeholder="Cth: Dewan Serbaguna Perbadanan" value={formPps.name} onChangeText={(t) => setFormPps({ ...formPps, name: t })} editable={canEditPps} pointerEvents={canEditPps ? 'auto' : 'none'} />
-              <View style={styles.row}>
-                <View style={styles.halfCol}>
-                  <Text style={styles.inputLabel}>Zon (Kawasan)</Text>
-                  <TextInput style={[styles.input, !canEditPps && { color: PALETTE.textMutedDark, outlineStyle: 'none' }]} placeholder="Cth: 1" value={formPps.zone} onChangeText={(t) => setFormPps({ ...formPps, zone: t })} editable={canEditPps} pointerEvents={canEditPps ? 'auto' : 'none'} />
-                </View>
-                <View style={styles.halfCol}>
-                  <Text style={styles.inputLabel}>Kapasiti (Pax)</Text>
-                  <TextInput style={[styles.input, !canEditPps && { color: PALETTE.textMutedDark, outlineStyle: 'none' }]} placeholder="Cth: 500" keyboardType="number-pad" value={formPps.capacity} onChangeText={(t) => setFormPps({ ...formPps, capacity: t })} editable={canEditPps} pointerEvents={canEditPps ? 'auto' : 'none'} />
-                </View>
-              </View>
+              <Text style={styles.inputLabel}>Kapasiti (Pax)</Text>
+              <TextInput style={[styles.input, !canEditPps && { color: PALETTE.textMutedDark, outlineStyle: 'none' }]} placeholder="Cth: 500" keyboardType="number-pad" value={formPps.capacity} onChangeText={(t) => setFormPps({ ...formPps, capacity: t })} editable={canEditPps} pointerEvents={canEditPps ? 'auto' : 'none'} />
               <Text style={styles.inputLabel}>Kategori PPS</Text>
               <View style={styles.categoryWrap}>
                 {canEditPps ? (
@@ -311,8 +309,65 @@ export default function PpsSection({ userRole, isEditMode, onNotify }) {
                   </View>
                 )}
               </View>
+              <View style={styles.row}>
+                <View style={styles.halfCol}>
+                  <Text style={styles.inputLabel}>Latitud</Text>
+                  <TextInput style={[styles.input, !canEditPps && { color: PALETTE.textMutedDark, outlineStyle: 'none' }]} placeholder="Cth: 5.2831" keyboardType="decimal-pad" value={formPps.latitude} onChangeText={(t) => setFormPps({ ...formPps, latitude: t.replace(/[^0-9.\-]/g, '') })} editable={canEditPps} pointerEvents={canEditPps ? 'auto' : 'none'} />
+                </View>
+                <View style={styles.halfCol}>
+                  <Text style={styles.inputLabel}>Longitud</Text>
+                  <TextInput style={[styles.input, !canEditPps && { color: PALETTE.textMutedDark, outlineStyle: 'none' }]} placeholder="Cth: 115.2308" keyboardType="decimal-pad" value={formPps.longitude} onChangeText={(t) => setFormPps({ ...formPps, longitude: t.replace(/[^0-9.\-]/g, '') })} editable={canEditPps} pointerEvents={canEditPps ? 'auto' : 'none'} />
+                </View>
+              </View>
+              {canEditPps && (
+                <TouchableOpacity
+                  onPress={() => setPilihLokasiOpen(true)}
+                  style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8, paddingVertical: 10, borderRadius: 10, borderWidth: 1.5, borderColor: PALETTE.orange, backgroundColor: PALETTE.softOrangeBg }}
+                >
+                  <LokasiIcon size={16} color={PALETTE.orange} />
+                  <Text style={{ fontSize: 13, fontWeight: '800', color: PALETTE.orange }}>{hasLokasi ? 'Tukar Lokasi pada Peta' : 'Pilih Lokasi pada Peta'}</Text>
+                </TouchableOpacity>
+              )}
+
+              <Text style={styles.inputLabel}>Tarikh Digunakan</Text>
+              {Platform.OS === 'web' ? (
+                React.createElement('input', {
+                  type: 'date',
+                  value: formPps.tarikh_digunakan || '',
+                  onChange: (e) => setFormPps({ ...formPps, tarikh_digunakan: e.target.value }),
+                  disabled: !canEditPps,
+                  style: { padding: 12, borderRadius: 10, border: `1px solid ${PALETTE.cardLightBorder}`, backgroundColor: '#fafafa', fontSize: 14, color: PALETTE.textDark, fontFamily: 'inherit' },
+                })
+              ) : (
+                <TextInput style={[styles.input, !canEditPps && { color: PALETTE.textMutedDark }]} placeholder="YYYY-MM-DD" value={formPps.tarikh_digunakan || ''} onChangeText={(t) => setFormPps({ ...formPps, tarikh_digunakan: t })} editable={canEditPps} />
+              )}
+
               <Text style={styles.inputLabel}>Status Kesediaan</Text>
-              <TextInput style={[styles.input, { height: 60, textAlignVertical: 'top' }, !canEditPps && { color: PALETTE.textMutedDark, outlineStyle: 'none' }]} placeholder="OK (Atau nyatakan kerosakan)" multiline value={formPps.status} onChangeText={(t) => setFormPps({ ...formPps, status: t })} editable={canEditPps} pointerEvents={canEditPps ? 'auto' : 'none'} />
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {(canEditPps ? PPS_STATUS : PPS_STATUS.filter((st) => st.key === formPps.status)).map((st) => {
+                  const selected = formPps.status === st.key;
+                  return (
+                    <TouchableOpacity
+                      key={st.key}
+                      disabled={!canEditPps}
+                      onPress={() => setFormPps({ ...formPps, status: st.key })}
+                      style={{
+                        flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10,
+                        borderWidth: 1.5, borderColor: selected ? st.color : PALETTE.cardLightBorder, backgroundColor: selected ? st.soft : '#fafafa',
+                      }}
+                    >
+                      <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: st.color }} />
+                      <Text style={{ fontSize: 13, fontWeight: selected ? '800' : '600', color: selected ? st.color : PALETTE.textMutedDark }}>{st.label}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+              {formPps.status !== 'Tersedia' && (
+                <>
+                  <Text style={styles.inputLabel}>Catatan (nyatakan isu / kerosakan)</Text>
+                  <TextInput style={[styles.input, { height: 60, textAlignVertical: 'top' }, !canEditPps && { color: PALETTE.textMutedDark, outlineStyle: 'none' }]} placeholder="Cth: Bumbung bocor" multiline value={formPps.catatan_status || ''} onChangeText={(t) => setFormPps({ ...formPps, catatan_status: t })} editable={canEditPps} pointerEvents={canEditPps ? 'auto' : 'none'} />
+                </>
+              )}
               {canEditPps && (
                 <TouchableOpacity style={styles.saveButton} onPress={handleSavePPS}>
                   {loadingPPS ? <ActivityIndicator color={PALETTE.white} /> : <Text style={styles.saveButtonText}>Simpan PPS</Text>}
@@ -322,6 +377,16 @@ export default function PpsSection({ userRole, isEditMode, onNotify }) {
             </ScrollView>
           </View>
         </View>
+        <PilihLokasiModal
+          visible={pilihLokasiOpen}
+          tajuk="Pilih Lokasi PPS"
+          awal={hasLokasi ? { lat: Number(formPps.latitude), lng: Number(formPps.longitude) } : null}
+          onClose={() => setPilihLokasiOpen(false)}
+          onSimpan={(lat, lng) => {
+            setPilihLokasiOpen(false);
+            setFormPps({ ...formPps, latitude: String(lat), longitude: String(lng) });
+          }}
+        />
       </Modal>
 
       {/* ---- Modale nouvelle catégorie ---- */}
