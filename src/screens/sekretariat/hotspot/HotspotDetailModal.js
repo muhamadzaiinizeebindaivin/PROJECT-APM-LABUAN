@@ -26,13 +26,13 @@ export default function HotspotDetailModal({ item, categories, onClose }) {
               <Text style={[hotspotStyles.detailCatChipText, { color: categories.find(c => c.key === displayRef.current?.category)?.color || PALETTE.orange }]}>
                 {categories.find(c => c.key === displayRef.current?.category)?.label || displayRef.current?.category}
               </Text>
-              <Text style={hotspotStyles.detailRefChipText}>#{displayRef.current?.ref_no || '-'}</Text>
+              <Text style={hotspotStyles.detailRefChipText}>No. {displayRef.current?.no ?? '-'}</Text>
             </View>
 
             <View style={hotspotStyles.detailRow}>
               <View style={hotspotStyles.detailIconBox}><MapPin size={16} color={PALETTE.orange} /></View>
               <View style={{ flex: 1 }}>
-                <Text style={hotspotStyles.detailLabel}>Lokasi Utama</Text>
+                <Text style={hotspotStyles.detailLabel}>Lembangan Sungai</Text>
                 <Text style={hotspotStyles.detailValue}>{displayRef.current?.river || '-'}</Text>
               </View>
             </View>
@@ -40,7 +40,7 @@ export default function HotspotDetailModal({ item, categories, onClose }) {
             <View style={hotspotStyles.detailRow}>
               <View style={hotspotStyles.detailIconBox}><Home size={16} color={PALETTE.orange} /></View>
               <View style={{ flex: 1 }}>
-                <Text style={hotspotStyles.detailLabel}>Kawasan Terjejas</Text>
+                <Text style={hotspotStyles.detailLabel}>Kawasan / Lokasi</Text>
                 <Text style={hotspotStyles.detailValue}>{displayRef.current?.area || '-'}</Text>
               </View>
             </View>

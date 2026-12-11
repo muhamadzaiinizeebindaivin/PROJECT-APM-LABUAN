@@ -47,7 +47,7 @@ function ReportCard({ report, highlight }) {
       <InfoLine Icon={Droplets} label="Bacaan air" value={report.bacaan_air} />
       <InfoLine Icon={Building2} label="PPS" value={report.pps} />
       <InfoLine Icon={Users} label="Agensi" value={report.agensi_di_lapangan} />
-      <Text style={styles.reportTime}>Dilaporkan {masaLalu(report.created_at)}</Text>
+      <Text style={styles.reportTime}>Dilaporkan {masaLalu(report.tarikh_laporan || report.created_at)}</Text>
     </View>
   );
 }
@@ -116,7 +116,7 @@ export function PemantauanTopBanner({ reports }) {
         <View style={{ flex: 1 }}>
           <Text style={styles.alertTitle}>PEMANTAUAN AKTIF ({reports.length})</Text>
           <Text style={styles.topBannerSub} numberOfLines={1}>
-            Terkini: {latest.lokasi || 'Lokasi tidak dinyatakan'} · {masaLalu(latest.created_at)}
+            Terkini: {latest.lokasi || 'Lokasi tidak dinyatakan'} · {masaLalu(latest.tarikh_laporan || latest.created_at)}
           </Text>
         </View>
         <Text style={styles.toggleText}>{expanded ? 'Tutup' : 'Lihat'}</Text>

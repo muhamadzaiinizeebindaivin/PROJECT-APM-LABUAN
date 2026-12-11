@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Modal, KeyboardAvoidingView, TextInput, A
 import { Lock, User, ArrowRight, AlertCircle, X, Eye, EyeOff, CheckCircle, Truck, Building2, ShieldAlert, Search, ClipboardEdit } from 'lucide-react-native';
 import { PALETTE } from '../constants/palette';
 import { supabaseSandbox } from '../supabaseSandboxClient';
+import PemantauanEntryModal from './PemantauanEntryModal';
 
 export default function LoginModal({ visible, onClose, isMobile, handleLogin, onOpenSemakStatus }) {
   const [loginUsername, setLoginUsername] = useState('');
@@ -13,6 +14,8 @@ export default function LoginModal({ visible, onClose, isMobile, handleLogin, on
   const [resetSent, setResetSent] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
   const [forgotPasswordMode, setForgotPasswordMode] = useState(false);
+  // Bouton "Pemantauan" : opérateurs hors système (Laporan Pemantauan / suivi en direct)
+  const [pemantauanOpen, setPemantauanOpen] = useState(false);
 
   const handleForgotPassword = async () => {
     if (!loginUsername.trim()) {
@@ -71,6 +74,7 @@ export default function LoginModal({ visible, onClose, isMobile, handleLogin, on
   };
 
   return (
+    <>
     <Modal visible={visible} transparent animationType="fade" onRequestClose={closeLoginModal}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
         <View style={{ width: '100%', maxWidth: 720, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 20, elevation: 20, borderRadius: 24 }}>
@@ -194,6 +198,13 @@ export default function LoginModal({ visible, onClose, isMobile, handleLogin, on
                 <Text style={{ color: PALETTE.orange, fontWeight: '800', fontSize: 12 }}>Operasi</Text>
               </TouchableOpacity>
               <TouchableOpacity
+                onPress={() => { onClose(); setPemantauanOpen(true); }}
+                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#fff7ed', borderWidth: 1.5, borderColor: PALETTE.orange, borderRadius: 12, height: 48 }}
+              >
+                {!isMobile && <Eye size={16} color={PALETTE.orange} />}
+                <Text style={{ color: PALETTE.orange, fontWeight: '800', fontSize: 12 }}>Pemantauan</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
                 onPress={() => { onClose(); onOpenSemakStatus(); }}
                 style={[
                   { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#fff7ed', borderWidth: 1.5, borderColor: PALETTE.orange, borderRadius: 12 },
@@ -224,5 +235,12 @@ export default function LoginModal({ visible, onClose, isMobile, handleLogin, on
         </View>
       </KeyboardAvoidingView>
     </Modal>
+    {/* En dehors du Modal de connexion : reste ouvert après sa fermeture */}
+    <PemantauanEntryModal
+      visible={pemantauanOpen}
+      onClose={() => setPemantauanOpen(false)}
+      handleLogin={handleLogin}
+    />
+    </>
   );
 }

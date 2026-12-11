@@ -28,18 +28,7 @@ import HotspotDetailModal from './hotspot/HotspotDetailModal';
 import KejadianFormModal from './hotspot/KejadianFormModal';
 import CategoryFormModal from './hotspot/CategoryFormModal';
 import CategoryDeleteModal from './hotspot/CategoryDeleteModal';
-
-// Tri des points par No. Rujukan : numériques d'abord (ordre croissant), puis texte
-const sortByRefNo = (a, b) => {
-  const numA = parseFloat(a.ref_no);
-  const numB = parseFloat(b.ref_no);
-  const validA = !isNaN(numA);
-  const validB = !isNaN(numB);
-  if (validA && validB && numA !== numB) return numA - numB;
-  if (validA !== validB) return validA ? -1 : 1;
-  // Nombor rujukan sama atau bukan angka: susun ikut teks ref_no
-  return String(a.ref_no || '').localeCompare(String(b.ref_no || ''));
-};
+import { compareHotspots } from '../../utils/hotspotNumbering';
 
 export default function HotspotSection({ userRole, isEditMode, onNotify }) {
   const { width: screenWidth } = useWindowDimensions();
@@ -53,6 +42,7 @@ export default function HotspotSection({ userRole, isEditMode, onNotify }) {
     formModeHotspot, formHotspot, setFormHotspot,
     openAddModal, openEditModal,
     handleSaveHotspot, confirmDeleteHotspot,
+    formErrorHotspot,
   } = useHotspots(onNotify);
   const { categories, loadingCategories, addCategory, updateCategory, deleteCategory, updateCategoryPhoto } = useHotspotCategories(onNotify);
   const {
@@ -99,7 +89,7 @@ export default function HotspotSection({ userRole, isEditMode, onNotify }) {
   const CurrentIcon = resolveIcon(currentCat);
 
   const currentData = currentCat
-    ? hotspotList.filter((h) => h.category === currentCat.key).slice().sort(sortByRefNo)
+    ? hotspotList.filter((h) => h.category === currentCat.key).slice().sort(compareHotspots)
     : [];
 
   const currentKejadianDataAll = currentCat ? kejadianList.filter((k) => k.category === currentCat.key) : [];
@@ -324,6 +314,7 @@ export default function HotspotSection({ userRole, isEditMode, onNotify }) {
         setForm={setFormHotspot}
         categories={categories}
         loading={loadingHotspot}
+        error={formErrorHotspot}
         onSave={handleSaveHotspot}
         onClose={() => setModalHotspotVisible(false)}
       />

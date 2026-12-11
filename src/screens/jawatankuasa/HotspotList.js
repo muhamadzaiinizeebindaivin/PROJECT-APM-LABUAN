@@ -3,22 +3,16 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Card from './Card';
 import { CMD } from './commandPalette';
+import { withRunningNo } from '../../utils/hotspotNumbering';
 
 const PREVIEW = 5;
-
-// Tri par No. Rujukan : numériques d'abord, puis texte
-const sortByRefNo = (a, b) => {
-  const na = parseFloat(a.ref_no); const nb = parseFloat(b.ref_no);
-  if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
-  if (Number.isNaN(na) !== Number.isNaN(nb)) return Number.isNaN(na) ? 1 : -1;
-  return String(a.ref_no || '').localeCompare(String(b.ref_no || ''));
-};
 
 export default function HotspotList({ hotspotList, hotspotCategories }) {
   const [expanded, setExpanded] = useState({});
 
+  const numbered = withRunningNo(hotspotList);
   const groups = hotspotCategories
-    .map((cat) => ({ cat, items: hotspotList.filter((h) => h.category === cat.key).sort(sortByRefNo) }))
+    .map((cat) => ({ cat, items: numbered.filter((h) => h.category === cat.key) }))
     .filter((g) => g.items.length > 0);
 
   return (
@@ -37,9 +31,9 @@ export default function HotspotList({ hotspotList, hotspotCategories }) {
             </View>
             {shown.map((h) => (
               <View key={h.id} style={styles.item}>
-                <Text style={[styles.ref, { color: cat.color || CMD.orange }]}>{h.ref_no || '-'}</Text>
+                <Text style={[styles.ref, { color: cat.color || CMD.orange }]}>{h.no}</Text>
                 <Text style={styles.itemText} numberOfLines={1}>
-                  {[h.river, h.area].filter(Boolean).join(' — ') || '-'}
+                  {[h.area, h.river].filter(Boolean).join(' — ') || '-'}
                 </Text>
               </View>
             ))}

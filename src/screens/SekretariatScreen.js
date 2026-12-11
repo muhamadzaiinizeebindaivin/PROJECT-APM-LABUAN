@@ -1,13 +1,14 @@
 // src/screens/SekretariatScreen.js
 import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, useWindowDimensions } from 'react-native';
-import { Users, AlertTriangle, Home, Map, Pencil, Trash2, ChevronUp, ChevronDown, CheckCircle2, XCircle } from 'lucide-react-native';
+import { Users, AlertTriangle, Home, Map, Pencil, Trash2, ChevronUp, ChevronDown, CheckCircle2, XCircle, Database } from 'lucide-react-native';
 
 import AdminEditButton from '../components/AdminEditButton';
 import JpbdSection from './sekretariat/JpbdSection';
 import HotspotSection from './sekretariat/HotspotSection';
 import PpsSection from './sekretariat/PpsSection';
 import PetaTab from './sekretariat/PetaTab';
+import DataTab from './sekretariat/data/DataTab';
 import CatatanSection from './sekretariat/CatatanSection';
 import UnitEditModal from './kewangan/UnitEditModal';
 import { useUnitStaff } from '../hooks/useUnitStaff';
@@ -152,6 +153,10 @@ const SekretariatScreen = ({ theme, userRole }) => {
             {!isMobile && <Map size={16} color={activeTab === 'PETA' ? PALETTE.white : PALETTE.textMutedDark} />}
             <Text style={[styles.tabText, isMobile && styles.tabTextMobile, activeTab === 'PETA' ? styles.tabTextActive : { color: PALETTE.textMutedDark }]}>Peta Bencana</Text>
           </TouchableOpacity>
+          <TouchableOpacity style={[styles.tabItem, activeTab === 'DATA' && styles.tabItemActive]} onPress={() => setActiveTab('DATA')} activeOpacity={0.8}>
+            {!isMobile && <Database size={16} color={activeTab === 'DATA' ? PALETTE.white : PALETTE.textMutedDark} />}
+            <Text style={[styles.tabText, isMobile && styles.tabTextMobile, activeTab === 'DATA' ? styles.tabTextActive : { color: PALETTE.textMutedDark }]}>Data</Text>
+          </TouchableOpacity>
         </View>
 
       {activeTab === 'PETA' ? (
@@ -162,6 +167,8 @@ const SekretariatScreen = ({ theme, userRole }) => {
           {activeTab === 'JPBD' && <JpbdSection userRole={userRole} isEditMode={isEditMode} />}
           {activeTab === 'HOTSPOT' && <HotspotSection userRole={userRole} isEditMode={isEditMode} onNotify={showNotification} />}
           {activeTab === 'PPS' && <PpsSection userRole={userRole} isEditMode={isEditMode} onNotify={showNotification} />}
+          {/* Data : laporan pemantauan & rekod bencana (carte + saisie manuelle), Jana PDF */}
+          {activeTab === 'DATA' && <DataTab theme={theme} userRole={userRole} isEditMode={isEditMode} onNotify={showNotification} />}
 
           <View style={styles.sectionDivider} />
 

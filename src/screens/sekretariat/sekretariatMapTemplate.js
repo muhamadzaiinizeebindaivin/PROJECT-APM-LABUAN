@@ -395,7 +395,9 @@ export function buildSekretariatMapHtml({ theme, userRole, pemantauanIconUrl }) 
             } else if (data.type === 'UPDATE_HOTSPOT_LOCATIONS') {
               rebuildGroups(hotspotGroups, data.payload, function(h, lat, lng) {
                 return L.marker([lat, lng], { icon: createTileIcon(h.color, BENCANA_ICON_PATHS[h.icon] || BENCANA_ICON_PATHS.MapPin, true) })
-                  .bindPopup(buildInfoPopup('HOTSPOT · ' + (h.label || ''), h.color, h.river || h.area || 'Hotspot', []));
+                  .bindPopup(buildInfoPopup('HOTSPOT · ' + (h.label || '') + (h.no ? ' · NO. ' + h.no : ''), h.color, h.area || h.river || 'Hotspot', [
+                    ['Lembangan Sungai', h.river]
+                  ]));
               });
               applyLayers();
             } else if (data.type === 'UPDATE_PPS_LOCATIONS') {

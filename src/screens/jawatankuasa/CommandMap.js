@@ -13,6 +13,7 @@ import { MapHeaderCard, AgencyLegend } from '../sekretariat/peta/MapOverlays';
 import { CMD, isPpsOk } from './commandPalette';
 import MapLegendPanel from './MapLegendPanel';
 import MapLayerFilter from './MapLayerFilter';
+import { withRunningNo } from '../../utils/hotspotNumbering';
 import { ppsStatusMeta, ppsCatatan } from '../../constants/ppsStatus';
 import { MAP_LANDMARKS } from '../../constants/mapLandmarks';
 
@@ -58,14 +59,14 @@ export default function CommandMap({ data }) {
   });
 
   // Lokasi hotspot avec coordonnées, groupées par catégorie
-  const hotspotItems = useMemo(() => data.hotspotList
+  const hotspotItems = useMemo(() => withRunningNo(data.hotspotList)
     .filter((h) => h.latitude != null && h.longitude != null)
     .map((h) => {
       const cat = data.hotspotCategories.find((c) => c.key === h.category);
       return {
         id: h.id, key: h.category, label: cat?.label || h.category,
         color: cat?.color || CMD.orange, icon: cat?.icon || 'MapPin',
-        ref_no: h.ref_no, river: h.river, area: h.area, lat: h.latitude, lng: h.longitude,
+        no: h.no, river: h.river, area: h.area, lat: h.latitude, lng: h.longitude,
       };
     }), [data.hotspotList, data.hotspotCategories]);
 

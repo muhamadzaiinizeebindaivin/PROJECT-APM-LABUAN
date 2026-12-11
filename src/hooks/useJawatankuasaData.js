@@ -44,8 +44,8 @@ export function useJawatankuasaData() {
   const { categories: hotspotCategories } = useHotspotCategories();
   const { agencyNames, getAgencyColor, getAgencyLogo } = useAgencyDirectory();
   const { ppsCategories } = usePpsCategories();
-  const ppsList = useLiveTable('pps_list', 'id, name, zone, type, capacity, status, latitude, longitude', 'name');
-  const hotspotList = useLiveTable('hotspots', 'id, category, ref_no, river, area, latitude, longitude', null);
+  const ppsList = useLiveTable('pps_list', 'id, name, type, capacity, status, catatan_status, tarikh_digunakan, latitude, longitude', 'name');
+  const hotspotList = useLiveTable('hotspots', 'id, category, ref_no, river, area, latitude, longitude, created_at', null);
 
   // Recalcule la fraîcheur des positions chaque minute, même sans nouvelle donnée
   const [now, setNow] = useState(Date.now());
@@ -113,7 +113,8 @@ export function useJawatankuasaData() {
   // Rapports de pemantauan non clôturés, du plus récent au plus ancien (bannière)
   const pemantauanAktif = useMemo(() => pemantauanPoints
     .filter((p) => p.status !== 'resolved')
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at)),
+    // Saisie manuelle : date du rapport (tarikh_laporan) plutôt que date de saisie
+    .sort((a, b) => new Date(b.tarikh_laporan || b.created_at) - new Date(a.tarikh_laporan || a.created_at)),
   [pemantauanPoints]);
 
   return {

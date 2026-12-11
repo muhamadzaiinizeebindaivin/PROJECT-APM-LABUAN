@@ -15,12 +15,12 @@ export default function HotspotItem({ item, badgeColor, prefixText, canEdit, onE
         style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}
       >
         <View style={[hotspotStyles.hotspotBadge, { backgroundColor: badgeColor + '18', borderColor: badgeColor }]}>
-          <Text style={[hotspotStyles.hotspotBadgeText, { color: badgeColor }]}>{prefixText} {item.ref_no || '-'}</Text>
+          <Text style={[hotspotStyles.hotspotBadgeText, { color: badgeColor }]}>{prefixText} {item.no ?? '-'}</Text>
         </View>
 
         <View style={{ flex: 1 }}>
-          <Text style={hotspotStyles.hotspotRiver}>{item.river}</Text>
-          <Text style={hotspotStyles.hotspotArea}>{item.area}</Text>
+          {!!item.river && <Text style={hotspotStyles.hotspotRiver}>{item.river}</Text>}
+          <Text style={hotspotStyles.hotspotArea}>{item.area || '-'}</Text>
         </View>
       </TouchableOpacity>
 

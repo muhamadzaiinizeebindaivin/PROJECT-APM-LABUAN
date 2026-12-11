@@ -436,6 +436,14 @@ export default function AgencyTrackingScreen({ onLogout }) {
 
   useEffect(() => {
     const restore = async () => {
+      // Arrivée via le bouton "Pemantauan" de la page de connexion → saisie pemantauan directe
+      let openPemantauan = false;
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        try {
+          openPemantauan = window.localStorage.getItem('apm_open_pemantauan') === '1';
+          window.localStorage.removeItem('apm_open_pemantauan');
+        } catch (e) { /* stockage indisponible */ }
+      }
       const saved = loadSession();
       if (saved?.trackerId && saved?.memberName && (saved?.selectedAgency || saved?.isPemantauan)) {
         // Vérifie que la session Supabase Auth anonyme est toujours valide — sans ça, les
@@ -463,7 +471,10 @@ export default function AgencyTrackingScreen({ onLogout }) {
           setIsTracking(data.tracking_status === 'Online');
         } else {
           clearSession();
+          if (openPemantauan) setIsPemantauan(true);
         }
+      } else if (openPemantauan) {
+        setIsPemantauan(true);
       }
       setIsRestoring(false);
     };
@@ -728,14 +739,7 @@ export default function AgencyTrackingScreen({ onLogout }) {
           />
         </View>
 
-        <TouchableOpacity
-          style={styles.pemantauanButton}
-          onPress={() => setIsPemantauan(true)}
-          activeOpacity={0.7}
-        >
-          <Eye size={18} color="#fff" />
-          <Text style={styles.pemantauanButtonText}>Pemantauan Titik Banjir</Text>
-        </TouchableOpacity>
+        {/* "Pemantauan Titik Banjir" déplacé vers le bouton "Pemantauan" de la page de connexion */}
 
         {loadingAgencies ? (
           <ActivityIndicator size="large" color={PALETTE.orange} style={{ marginTop: 20 }} />

@@ -45,7 +45,7 @@ export function useJawatankuasaData() {
   const { agencyNames, getAgencyColor, getAgencyLogo } = useAgencyDirectory();
   const { ppsCategories } = usePpsCategories();
   const ppsList = useLiveTable('pps_list', 'id, name, type, capacity, status, catatan_status, tarikh_digunakan, latitude, longitude', 'name');
-  const hotspotList = useLiveTable('hotspots', 'id, category, ref_no, river, area, latitude, longitude', null);
+  const hotspotList = useLiveTable('hotspots', 'id, category, ref_no, river, area, latitude, longitude, created_at', null);
 
   // Recalcule la fraîcheur des positions chaque minute, même sans nouvelle donnée
   const [now, setNow] = useState(Date.now());

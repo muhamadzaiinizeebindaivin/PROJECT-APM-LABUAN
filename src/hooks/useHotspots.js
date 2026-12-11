@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Alert, Platform } from 'react-native';
 import { supabaseSandbox } from '../supabaseSandboxClient';
+import { withRunningNo, nextRefNo } from '../utils/hotspotNumbering';
 
 /**
  * Gère la liste des hotspots (banjir/pantai/cerun) : chargement, création,
@@ -14,28 +15,17 @@ export function useHotspots(onNotify) {
   const [modalHotspotVisible, setModalHotspotVisible] = useState(false);
   const [formModeHotspot, setFormModeHotspot] = useState('add');
   const [editIdHotspot, setEditIdHotspot] = useState(null);
+  const [formErrorHotspot, setFormErrorHotspot] = useState('');
   const [formHotspot, setFormHotspot] = useState({
     category: 'banjir', ref_no: '', river: '', area: '', latitude: '', longitude: ''
   });
 
-  // Susun ikut Nombor Rujukan (ref_no), bukan created_at — supaya kemaskini
-  // sesuatu rekod tidak mengubah kedudukannya dalam senarai.
-  const sortByRefNo = (rows) => {
-    return [...rows].sort((a, b) => {
-      const numA = parseFloat(a.ref_no);
-      const numB = parseFloat(b.ref_no);
-      const validA = !isNaN(numA);
-      const validB = !isNaN(numB);
-      if (validA && validB && numA !== numB) return numA - numB;
-      if (validA !== validB) return validA ? -1 : 1;
-      return String(a.ref_no || '').localeCompare(String(b.ref_no || ''));
-    });
-  };
+  // Liste triée (ordre ref_no) avec No. courant `no` par catégorie (utils/hotspotNumbering)
 
   const fetchHotspots = async () => {
     setLoadingHotspot(true);
     const { data, error } = await supabaseSandbox.from('hotspots').select('*');
-    if (!error) setHotspotList(sortByRefNo(data || []));
+    if (!error) setHotspotList(withRunningNo(data || []));
     setLoadingHotspot(false);
   };
 
@@ -54,6 +44,7 @@ export function useHotspots(onNotify) {
   const openAddModal = (category) => {
     setFormModeHotspot('add');
     setFormHotspot({ category: category || 'banjir', ref_no: '', river: '', area: '', latitude: '', longitude: '' });
+    setFormErrorHotspot('');
     setModalHotspotVisible(true);
   };
 
@@ -61,22 +52,28 @@ export function useHotspots(onNotify) {
     setFormModeHotspot('edit');
     setEditIdHotspot(item.id);
     setFormHotspot({
-      category: item.category, ref_no: item.ref_no || '', river: item.river, area: item.area,
+      category: item.category, ref_no: item.ref_no || '', river: item.river || '', area: item.area || '', no: item.no,
       latitude: item.latitude != null ? String(item.latitude) : '',
       longitude: item.longitude != null ? String(item.longitude) : '',
     });
+    setFormErrorHotspot('');
     setModalHotspotVisible(true);
   };
 
   const handleSaveHotspot = async () => {
-    // Seul "Lokasi" (colonne river) est obligatoire : No. Rujukan / Kawasan retirés du formulaire
-    if (!(formHotspot.river || '').trim()) {
-      onNotify?.('error', 'Sila masukkan Lokasi.');
+    // Kawasan / Lokasi obligatoire ; Lembangan Sungai facultatif ; No. automatique
+    if (!(formHotspot.area || '').trim()) {
+      // Affiché dans le formulaire (un toast resterait caché derrière la popup)
+      setFormErrorHotspot('Sila masukkan Kawasan / Lokasi.');
       return;
     }
+    setFormErrorHotspot('');
 
+    const { no, ...form } = formHotspot;
     const payload = {
-      ...formHotspot,
+      ...form,
+      // Nouveau hotspot : en fin de liste de sa catégorie (ordre gardé via ref_no)
+      ref_no: formModeHotspot === 'add' ? nextRefNo(hotspotList, form.category) : form.ref_no,
       latitude: formHotspot.latitude === '' ? null : Number(formHotspot.latitude),
       longitude: formHotspot.longitude === '' ? null : Number(formHotspot.longitude),
     };
@@ -123,5 +120,6 @@ export function useHotspots(onNotify) {
     formModeHotspot, formHotspot, setFormHotspot,
     openAddModal, openEditModal,
     handleSaveHotspot, confirmDeleteHotspot,
+    formErrorHotspot,
   };
 }

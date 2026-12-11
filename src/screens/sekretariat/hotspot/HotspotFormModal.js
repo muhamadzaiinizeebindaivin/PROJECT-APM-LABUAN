@@ -7,7 +7,7 @@ import { appStyles as styles } from '../../../styles/appStyles';
 import { PALETTE } from '../../../constants/palette';
 
 // Ajout / modification d'un point hotspot
-export default function HotspotFormModal({ visible, mode, form, setForm, categories, loading, onSave, onClose }) {
+export default function HotspotFormModal({ visible, mode, form, setForm, categories, loading, error, onSave, onClose }) {
   // ---- Champ koordonnées combiné (format Google Maps: "lat, lng") ----
   const [coordsText, setCoordsText] = useState('');
   const [pilihLokasiOpen, setPilihLokasiOpen] = useState(false);
@@ -50,9 +50,14 @@ export default function HotspotFormModal({ visible, mode, form, setForm, categor
                 {categories.find(c => c.key === form.category)?.label || form.category}
               </Text>
             </View>
-            {/* No. Rujukan et Kawasan Terjejas retirés du formulaire (colonnes gardées en base) */}
-            <Text style={styles.inputLabel}>Lokasi</Text>
+            {/* No. : numéro courant automatique (pas de saisie) */}
+            {mode !== 'add' && form.no != null && (
+              <Text style={{ fontSize: 12, fontWeight: '700', color: PALETTE.textMutedDark, marginBottom: 4 }}>No. {form.no} (automatik)</Text>
+            )}
+            <Text style={styles.inputLabel}>Lembangan Sungai</Text>
             <TextInput style={styles.input} placeholder="Cth: Sg. Kinabenua" value={form.river} onChangeText={(t) => setForm({ ...form, river: t })} />
+            <Text style={styles.inputLabel}>Kawasan / Lokasi</Text>
+            <TextInput style={styles.input} placeholder="Cth: Kg Rancha-Rancha Darat" value={form.area} onChangeText={(t) => setForm({ ...form, area: t })} />
             <Text style={styles.inputLabel}>Koordinat (Latitud, Longitud)</Text>
             <Text style={{ fontSize: 11, fontStyle: 'italic', color: PALETTE.textMutedDark, marginTop: -8, marginBottom: 6 }}>
               Salin terus dari Google Maps (klik lokasi pada peta, tampal di sini)
@@ -71,6 +76,9 @@ export default function HotspotFormModal({ visible, mode, form, setForm, categor
               <MapPin size={16} color={PALETTE.orange} />
               <Text style={{ fontSize: 13, fontWeight: '800', color: PALETTE.orange }}>Pilih Lokasi pada Peta</Text>
             </TouchableOpacity>
+            {!!error && (
+              <Text style={{ color: PALETTE.danger, fontSize: 12, fontWeight: '700', marginTop: 12 }}>{error}</Text>
+            )}
             <TouchableOpacity style={styles.saveButton} onPress={onSave}>
               {loading ? <ActivityIndicator color={PALETTE.white} /> : <Text style={styles.saveButtonText}>Simpan Hotspot</Text>}
             </TouchableOpacity>
