@@ -149,13 +149,13 @@ const SekretariatScreen = ({ theme, userRole }) => {
             {!isMobile && <Home size={16} color={activeTab === 'PPS' ? PALETTE.white : PALETTE.textMutedDark} />}
             <Text style={[styles.tabText, isMobile && styles.tabTextMobile, activeTab === 'PPS' ? styles.tabTextActive : { color: PALETTE.textMutedDark }]}>PPS</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.tabItem, activeTab === 'PETA' && styles.tabItemActive]} onPress={() => setActiveTab('PETA')} activeOpacity={0.8}>
-            {!isMobile && <Map size={16} color={activeTab === 'PETA' ? PALETTE.white : PALETTE.textMutedDark} />}
-            <Text style={[styles.tabText, isMobile && styles.tabTextMobile, activeTab === 'PETA' ? styles.tabTextActive : { color: PALETTE.textMutedDark }]}>Peta Bencana</Text>
-          </TouchableOpacity>
           <TouchableOpacity style={[styles.tabItem, activeTab === 'DATA' && styles.tabItemActive]} onPress={() => setActiveTab('DATA')} activeOpacity={0.8}>
             {!isMobile && <Database size={16} color={activeTab === 'DATA' ? PALETTE.white : PALETTE.textMutedDark} />}
             <Text style={[styles.tabText, isMobile && styles.tabTextMobile, activeTab === 'DATA' ? styles.tabTextActive : { color: PALETTE.textMutedDark }]}>Data</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.tabItem, activeTab === 'PETA' && styles.tabItemActive]} onPress={() => setActiveTab('PETA')} activeOpacity={0.8}>
+            {!isMobile && <Map size={16} color={activeTab === 'PETA' ? PALETTE.white : PALETTE.textMutedDark} />}
+            <Text style={[styles.tabText, isMobile && styles.tabTextMobile, activeTab === 'PETA' ? styles.tabTextActive : { color: PALETTE.textMutedDark }]}>Peta Bencana</Text>
           </TouchableOpacity>
         </View>
 
