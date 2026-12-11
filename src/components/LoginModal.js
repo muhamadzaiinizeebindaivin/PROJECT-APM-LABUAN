@@ -174,61 +174,32 @@ export default function LoginModal({ visible, onClose, isMobile, handleLogin, on
               <View style={{ flex: 1, height: 1, backgroundColor: '#e2e8f0' }} />
             </View>
 
-            {/* Pemandu, Agensi, Operasi & Semak Status */}
-            <View style={{ flexDirection: 'row', gap: 8, marginHorizontal: 4 }}>
-              <TouchableOpacity
-                onPress={() => { handleLogin('driver'); onClose(); }}
-                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#fff7ed', borderWidth: 1.5, borderColor: PALETTE.orange, borderRadius: 12, height: 48 }}
-              >
-                {!isMobile && <Truck size={16} color={PALETTE.orange} />}
-                <Text style={{ color: PALETTE.orange, fontWeight: '800', fontSize: 12 }}>Pemandu</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => { handleLogin('agency'); onClose(); }}
-                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#fff7ed', borderWidth: 1.5, borderColor: PALETTE.orange, borderRadius: 12, height: 48 }}
-              >
-                {!isMobile && <Building2 size={16} color={PALETTE.orange} />}
-                <Text style={{ color: PALETTE.orange, fontWeight: '800', fontSize: 12 }}>Bencana</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => { handleLogin('operasi_lapor'); onClose(); }}
-                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#fff7ed', borderWidth: 1.5, borderColor: PALETTE.orange, borderRadius: 12, height: 48 }}
-              >
-                {!isMobile && <ShieldAlert size={16} color={PALETTE.orange} />}
-                <Text style={{ color: PALETTE.orange, fontWeight: '800', fontSize: 12 }}>Operasi</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => { onClose(); setPemantauanOpen(true); }}
-                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#fff7ed', borderWidth: 1.5, borderColor: PALETTE.orange, borderRadius: 12, height: 48 }}
-              >
-                {!isMobile && <Eye size={16} color={PALETTE.orange} />}
-                <Text style={{ color: PALETTE.orange, fontWeight: '800', fontSize: 12 }}>Pemantauan</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => { onClose(); onOpenSemakStatus(); }}
-                style={[
-                  { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#fff7ed', borderWidth: 1.5, borderColor: PALETTE.orange, borderRadius: 12 },
-                  isMobile ? { minHeight: 48, paddingVertical: 6 } : { height: 48 },
-                ]}
-              >
-                {!isMobile && <Search size={16} color={PALETTE.orange} />}
-                <Text style={{ color: PALETTE.orange, fontWeight: '800', fontSize: 12, textAlign: 'center' }}>Semak Status</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => {
-                  if (Platform.OS === 'web') {
-                    window.open('?kemaskini=data', '_blank');
-                  }
-                  onClose();
-                }}
-                style={[
-                  { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#fff7ed', borderWidth: 1.5, borderColor: PALETTE.orange, borderRadius: 12 },
-                  isMobile ? { minHeight: 48, paddingVertical: 6 } : { height: 48 },
-                ]}
-              >
-                {!isMobile && <ClipboardEdit size={16} color={PALETTE.orange} />}
-                <Text style={{ color: PALETTE.orange, fontWeight: '800', fontSize: 12, textAlign: 'center' }}>Borang</Text>
-              </TouchableOpacity>
+            {/* Grid 2x3 : Pemandu, Bencana, Operasi / Pemantauan, Semak Status, Borang */}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8, marginHorizontal: 4 }}>
+              {[
+                { label: 'Pemandu', Icon: Truck, onPress: () => { handleLogin('driver'); onClose(); } },
+                { label: 'Bencana', Icon: Building2, onPress: () => { handleLogin('agency'); onClose(); } },
+                { label: 'Operasi', Icon: ShieldAlert, onPress: () => { handleLogin('operasi_lapor'); onClose(); } },
+                { label: 'Pemantauan', Icon: Eye, onPress: () => { onClose(); setPemantauanOpen(true); } },
+                { label: 'Semak Status', Icon: Search, onPress: () => { onClose(); onOpenSemakStatus(); } },
+                {
+                  label: 'Borang',
+                  Icon: ClipboardEdit,
+                  onPress: () => {
+                    if (Platform.OS === 'web') window.open('?kemaskini=data', '_blank');
+                    onClose();
+                  },
+                },
+              ].map(({ label, Icon, onPress }) => (
+                <TouchableOpacity
+                  key={label}
+                  onPress={onPress}
+                  style={{ width: '32%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#fff7ed', borderWidth: 1.5, borderColor: PALETTE.orange, borderRadius: 12, height: 48, paddingHorizontal: 4 }}
+                >
+                  {!isMobile && <Icon size={16} color={PALETTE.orange} />}
+                  <Text numberOfLines={1} style={{ color: PALETTE.orange, fontWeight: '800', fontSize: 12, textAlign: 'center', flexShrink: 1 }}>{label}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
           </View>
 
